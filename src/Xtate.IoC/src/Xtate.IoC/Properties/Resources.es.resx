@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ReSharper disable MarkupTextTypo -->
+<!-- ReSharper disable OverriddenWithSameValue -->
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="metadata">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" />
+							</xsd:sequence>
+							<xsd:attribute name="name" use="required" type="xsd:string" />
+							<xsd:attribute name="type" type="xsd:string" />
+							<xsd:attribute name="mimetype" type="xsd:string" />
+							<xsd:attribute ref="xml:space" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="assembly">
+						<xsd:complexType>
+							<xsd:attribute name="alias" type="xsd:string" />
+							<xsd:attribute name="name" type="xsd:string" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+							<xsd:attribute ref="xml:space" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<data name="Exception_FactoryOfRaisedException" xml:space="preserve">
+		<value>La fábrica de [{0}] generó una excepción</value>
+	</data>
+	<data name="Exception_CantFindFactoryForType" xml:space="preserve">
+		<value>No se puede encontrar una fábrica para el tipo [{0}]</value>
+	</data>
+	<data name="Exception_TypeCantBeCastedTo" xml:space="preserve">
+		<value>El tipo {0} no se puede convertir a {1}</value>
+	</data>
+	<data name="Exception_TypeCantBeConstructedBasedOnServiceType" xml:space="preserve">
+		<value>El tipo {0} no se puede construir a partir del tipo de servicio {1}</value>
+	</data>
+	<data name="Exception_AssertUnmatched" xml:space="preserve">
+		<value>Valor no coincidente ({0}:{1})</value>
+	</data>
+	<data name="Exception_TypeDoesNotContainSyncMethodWithSignatureMethodCancellationToken" xml:space="preserve">
+		<value>El tipo {0} no contiene un método (o es ambiguo) con tipo de retorno {1} y sin parámetros de entrada o con un único parámetro CancellationToken</value>
+	</data>
+	<data name="Exception_TypeDoesNotContainAsyncMethodWithSignatureMethodCancellationToken" xml:space="preserve">
+		<value>El tipo {0} no contiene un método (o es ambiguo) con tipo de retorno ValueTask&lt;{1}&gt; o {1} y sin parámetros de entrada o con un único parámetro CancellationToken</value>
+	</data>
+	<data name="Exception_TypeUsedInSynchronousInstantiation" xml:space="preserve">
+		<value>El tipo {0} se utiliza en una instanciación sincrónica y no se puede inicializar de forma asincrónica</value>
+	</data>
+	<data name="Exception_CantCastForwardDelegate" xml:space="preserve">
+		<value>No se puede convertir/reenviar el delegado {0} a {1}</value>
+	</data>
+	<data name="Exception_ServiceTypeNotInitialized" xml:space="preserve">
+		<value>ServiceType no inicializado</value>
+	</data>
+	<data name="Exception_ImplementationTypeNotInitialized" xml:space="preserve">
+		<value>ImplementationType no inicializado</value>
+	</data>
+	<data name="Exception_ServiceNotAvailableInSynchronousContext" xml:space="preserve">
+		<value>El servicio [{0}] no está disponible en un contexto sincrónico</value>
+	</data>
+	<data name="Exception_ServiceMissedInContainer" xml:space="preserve">
+		<value>El servicio [{0}] falta en el contenedor</value>
+	</data>
+	<data name="Exception_ServiceArgMissedInContainer" xml:space="preserve">
+		<value>El servicio [{0}({1:, |p1})] falta en el contenedor</value>
+	</data>
+	<data name="Exception_InvalidType" xml:space="preserve">
+		<value>Tipo no válido</value>
+	</data>
+	<data name="Exception_AssertionFailed" xml:space="preserve">
+		<value>La aserción falló</value>
+	</data>
+	<data name="Exception_MoreThanOneMethodFound" xml:space="preserve">
+		<value>Se encontró más de un método</value>
+	</data>
+	<data name="Exception_NoMethodFound" xml:space="preserve">
+		<value>No se encontró ningún método</value>
+	</data>
+	<data name="Exception_MoreThanOneConstructorFound" xml:space="preserve">
+		<value>Se encontró más de un constructor</value>
+	</data>
+	<data name="Exception_NoConstructorFound" xml:space="preserve">
+		<value>No se encontró ningún constructor</value>
+	</data>
+	<data name="Exception_OptionDoesNotSupport" xml:space="preserve">
+		<value>La opción {0} no es compatible</value>
+	</data>
+	<data name="Exception_CycleReferenceDetectedInContainerConfiguration" xml:space="preserve">
+		<value>Se detectó una referencia cíclica en la configuración del contenedor</value>
+	</data>
+	<data name="Format_ServiceNoArgs" xml:space="preserve">
+		<value>{0}</value>
+	</data>
+	<data name="Format_ServiceWithArgs" xml:space="preserve">
+		<value>{0}({1:, |p1})</value>
+	</data>
+	<data name="Format_ImplementationNoArgs" xml:space="preserve">
+		<value>^{0}</value>
+	</data>
+	<data name="Format_ImplementationWithArgs" xml:space="preserve">
+		<value>^{0}({1:, |p1})</value>
+	</data>
+	<data name="Exception_ObjectMustBeInitialized" xml:space="preserve">
+		<value>El objeto debe ser inicializado antes de acceder a este miembro.</value>
+	</data>
+	<data name="Exception_BaseClassImplementsIAsyncInitialization" xml:space="preserve">
+		<value>La clase base '{0}' implementa IAsyncInitialization. Use la sobrecarga del constructor que acepta el parámetro baseInitializeAsync.</value>
+	</data>
+</root>
