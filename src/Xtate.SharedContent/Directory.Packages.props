@@ -1,0 +1,11 @@
+<Project>
+
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageVersion Include="System.ValueTuple" Version="4.6.1" />
+	</ItemGroup>
+
+</Project>
