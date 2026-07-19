@@ -1,0 +1,5 @@
+Xtate.SharedContent
+Xtate.IoC
+Xtate.Core
+Xtate.DataModel.EcmaScript
+Xtate.Logging.Serilog

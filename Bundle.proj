@@ -1,0 +1,19 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<Import Project="SubRepos.props" />
+
+	<ItemGroup>
+		<GlobalPackagesSubRepos Include="@(SubRepo->WithMetadataValue('UseGlobalPackages','true'))" />
+	</ItemGroup>
+
+	<Target Name="CopySettings">
+		<Copy SourceFiles=".editorconfig" DestinationFolder="%(SubRepo.Path)" />
+		<Copy SourceFiles=".gitignore" DestinationFolder="%(SubRepo.Path)" />
+		<Copy SourceFiles="LICENSE" DestinationFolder="%(SubRepo.Path)" />
+		<Copy SourceFiles="NuGet.Config" DestinationFolder="%(SubRepo.Path)" />
+		<Copy SourceFiles="Global.Packages.props" DestinationFolder="%(GlobalPackagesSubRepos.Path)" />
+		<Copy SourceFiles="Directory.Build.props.template" DestinationFiles="%(SubRepo.Path)Directory.Build.props" />
+		<Copy SourceFiles="Xtate.sln.DotSettings" DestinationFiles="%(SubRepo.Path)%(SubRepo.SlnFile).DotSettings" />
+	</Target>
+
+</Project>

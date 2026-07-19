@@ -1,0 +1,15 @@
+﻿<Project>
+
+	<Import Project="SubRepos.props" />
+	<Import Project="Global.Version.props" />
+	<Import Project="Global.Packages.props" Condition="'$(GlobalPackagesImported)' == ''" />
+
+	<PropertyGroup>
+		<UseProjectReference>true</UseProjectReference>
+		<LangVersion Condition="$(LangVersion)==''">preview</LangVersion>
+		<Nullable Condition="$(Nullable)==''">enable</Nullable>
+		<EnableNETAnalyzers Condition="$(EnableNETAnalyzers)==''">true</EnableNETAnalyzers>
+		<EnforceCodeStyleInBuild Condition="$(EnforceCodeStyleInBuild)==''">true</EnforceCodeStyleInBuild>
+	</PropertyGroup>
+
+</Project>
