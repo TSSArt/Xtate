@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2025 Sergii Artemenko
+﻿// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -15,34 +15,37 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace Xtate.DataModel.EcmaScript;
+using Xtate.Ancestor;
+using Xtate.StateMachine;
 
-public class EcmaScriptConditionExpressionEvaluator(IConditionExpression conditionExpression, Program program) : IConditionExpression, IBooleanEvaluator, IAncestorProvider
+namespace Xtate.DataModel.EcmaScript.Services;
+
+public class EcmaScriptConditionExpressionEvaluator(IConditionExpression conditionExpression, Prepared<Script> program) : IConditionExpression, IBooleanEvaluator, IAncestorProvider
 {
-    public required Func<ValueTask<EcmaScriptEngine>> EngineFactory { private get; [UsedImplicitly] init; }
+	public required Func<ValueTask<EcmaScriptEngine>> EngineFactory { private get; [SetByIoC] init; }
 
 #region Interface IAncestorProvider
 
-    object IAncestorProvider.Ancestor => conditionExpression;
+	object IAncestorProvider.Ancestor => conditionExpression;
 
 #endregion
 
 #region Interface IBooleanEvaluator
 
-    async ValueTask<bool> IBooleanEvaluator.EvaluateBoolean()
-    {
-        var engine = await EngineFactory().ConfigureAwait(false);
+	async ValueTask<bool> IBooleanEvaluator.EvaluateBoolean()
+	{
+		var engine = await EngineFactory().ConfigureAwait(false);
 
-        var obj = engine.Eval(program, startNewScope: true);
+		var obj = engine.Eval(program, startNewScope: true);
 
-        return obj.AsBoolean();
-    }
+		return obj.AsBoolean();
+	}
 
 #endregion
 
 #region Interface IConditionExpression
 
-    public string? Expression => conditionExpression.Expression;
+	public string? Expression => conditionExpression.Expression;
 
 #endregion
 }

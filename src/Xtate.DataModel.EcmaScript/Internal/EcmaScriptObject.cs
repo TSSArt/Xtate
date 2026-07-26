@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2025 Sergii Artemenko
+﻿// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -15,25 +15,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace Xtate.DataModel.EcmaScript;
+using Xtate.DataTypes;
 
-public class EcmaScriptCustomActionEvaluator(ICustomAction customAction) : DefaultCustomActionEvaluator(customAction)
+namespace Xtate.DataModel.EcmaScript.Internal;
+
+internal class EcmaScriptObject(JsValue jsValue) : IObject
 {
-    public required Func<ValueTask<EcmaScriptEngine>> EngineFactory { private get; [UsedImplicitly] init; }
+	public JsValue JsValue { get; } = jsValue;
 
-    public override async ValueTask Execute()
-    {
-        var engine = await EngineFactory().ConfigureAwait(false);
+#region Interface IObject
 
-        engine.EnterExecutionContext();
+	public object? ToObject() => JsValue.ToObject();
 
-        try
-        {
-            await base.Execute().ConfigureAwait(false);
-        }
-        finally
-        {
-            engine.LeaveExecutionContext();
-        }
-    }
+#endregion
 }

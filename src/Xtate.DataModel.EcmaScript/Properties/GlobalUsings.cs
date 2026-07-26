@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2025 Sergii Artemenko
+﻿// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -21,10 +21,9 @@ global using System;
 global using System.Diagnostics;
 global using System.Collections.Generic;
 global using System.Threading.Tasks;
+global using Acornima.Ast;
 global using JetBrains.Annotations;
-global using Xtate.Core;
 global using Jint;
 global using Jint.Native;
 global using Jint.Native.Array;
 global using Jint.Native.Object;
-global using Jint.Parser.Ast;
