@@ -13,19 +13,6 @@
 		</SubRepo>
 	</ItemGroup>
 
-	<!-- Xtate -->
-	<PropertyGroup>
-		<XtateRepoPath>$(MSBuildThisFileDirectory)src\Xtate\</XtateRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate">
-			<Path>$(XtateRepoPath)</Path>
-			<SlnFile>Xtate.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
 	<!-- Xtate.IoC -->
 	<PropertyGroup>
 		<XtateIoCRepoPath>$(MSBuildThisFileDirectory)src\Xtate.IoC\</XtateIoCRepoPath>
@@ -65,32 +52,6 @@
 		</SubRepo>
 	</ItemGroup>
 
-	<!-- Xtate.IoProcessor.Http.Kestrel -->
-	<PropertyGroup>
-		<XtateIoProcessorHttpKestrelRepoPath>$(MSBuildThisFileDirectory)src\Xtate.IoProcessor.Http.Kestrel\</XtateIoProcessorHttpKestrelRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.IoProcessor.Http.Kestrel">
-			<Path>$(XtateIoProcessorHttpKestrelRepoPath)</Path>
-			<SlnFile>Xtate.IoProcessor.Http.Kestrel.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.IoProcessor.Http -->
-	<PropertyGroup>
-		<XtateIoProcessorHttpRepoPath>$(MSBuildThisFileDirectory)src\Xtate.IoProcessor.Http\</XtateIoProcessorHttpRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.IoProcessor.Http">
-			<Path>$(XtateIoProcessorHttpRepoPath)</Path>
-			<SlnFile>Xtate.IoProcessor.Http.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
 	<!-- Xtate.Logging.Serilog -->
 	<PropertyGroup>
 		<XtateLoggingSerilogRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Logging.Serilog\</XtateLoggingSerilogRepoPath>
@@ -100,58 +61,6 @@
 		<SubRepo Include="Xtate.Logging.Serilog">
 			<Path>$(XtateLoggingSerilogRepoPath)</Path>
 			<SlnFile>Xtate.Logging.Serilog.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.Web.Tools -->
-	<PropertyGroup>
-		<XtateWebToolsRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Web.Tools\</XtateWebToolsRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.Web.Tools">
-			<Path>$(XtateWebToolsRepoPath)</Path>
-			<SlnFile>Xtate.Web.Tools.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.Service.HttpClient -->
-	<PropertyGroup>
-		<XtateServiceHttpClientRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Service.HttpClient\</XtateServiceHttpClientRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.Service.HttpClient">
-			<Path>$(XtateServiceHttpClientRepoPath)</Path>
-			<SlnFile>Xtate.Service.HttpClient.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.Service.SmtpClient -->
-	<PropertyGroup>
-		<XtateServiceSmtpClientRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Service.SmtpClient\</XtateServiceSmtpClientRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.Service.SmtpClient">
-			<Path>$(XtateServiceSmtpClientRepoPath)</Path>
-			<SlnFile>Xtate.Service.SmtpClient.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.Analyzers -->
-	<PropertyGroup>
-		<XtateAnalyzersRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Analyzers\</XtateAnalyzersRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.Analyzers">
-			<Path>$(XtateAnalyzersRepoPath)</Path>
-			<SlnFile>Xtate.Analyzers.sln</SlnFile>
 			<UseGlobalPackages>true</UseGlobalPackages>
 		</SubRepo>
 	</ItemGroup>
