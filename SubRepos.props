@@ -1,31 +1,5 @@
 ﻿<Project>
 
-	<!-- Xtate.SharedContent -->
-	<PropertyGroup>
-		<XtateSharedContentRepoPath>$(MSBuildThisFileDirectory)src\Xtate.SharedContent\</XtateSharedContentRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.SharedContent">
-			<Path>$(XtateSharedContentRepoPath)</Path>
-			<SlnFile>Xtate.SharedContent.sln</SlnFile>
-			<UseGlobalPackages>false</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
-	<!-- Xtate.IoC -->
-	<PropertyGroup>
-		<XtateIoCRepoPath>$(MSBuildThisFileDirectory)src\Xtate.IoC\</XtateIoCRepoPath>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<SubRepo Include="Xtate.IoC">
-			<Path>$(XtateIoCRepoPath)</Path>
-			<SlnFile>Xtate.IoC.sln</SlnFile>
-			<UseGlobalPackages>true</UseGlobalPackages>
-		</SubRepo>
-	</ItemGroup>
-
 	<!-- Xtate.Core -->
 	<PropertyGroup>
 		<XtateCoreRepoPath>$(MSBuildThisFileDirectory)src\Xtate.Core\</XtateCoreRepoPath>
