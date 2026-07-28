@@ -39,4 +39,17 @@
 		</SubRepo>
 	</ItemGroup>
 
+	<!-- Xtate -->
+	<PropertyGroup>
+		<XtateRepoPath>$(MSBuildThisFileDirectory)src\Xtate\</XtateRepoPath>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<SubRepo Include="Xtate">
+			<Path>$(XtateRepoPath)</Path>
+			<SlnFile>Xtate.sln</SlnFile>
+			<UseGlobalPackages>true</UseGlobalPackages>
+		</SubRepo>
+	</ItemGroup>
+
 </Project>

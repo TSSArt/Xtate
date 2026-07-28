@@ -41,7 +41,7 @@ public class EcmaScriptExternalScriptExpressionEvaluator(IExternalScriptExpressi
 
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		await engine.Exec(_program, startNewScope: true).ConfigureAwait(false);
+		await engine.Exec(_program).ConfigureAwait(false);
 	}
 
 #endregion

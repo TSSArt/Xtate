@@ -1,3 +1,4 @@
 Xtate.Core
 Xtate.DataModel.EcmaScript
 Xtate.Logging.Serilog
+Xtate

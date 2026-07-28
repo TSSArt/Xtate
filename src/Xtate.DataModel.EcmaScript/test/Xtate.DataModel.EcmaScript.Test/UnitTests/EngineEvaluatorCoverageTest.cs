@@ -39,7 +39,7 @@ namespace Xtate.DataModel.EcmaScript.Test.UnitTests;
 [TestClass]
 public class EngineEvaluatorCoverageTest
 {
-	private static JsValue EngineEval(EcmaScriptEngine engine, Prepared<Script> program, bool startNewScope) => engine.Eval(new EcmaScriptProgram(program), startNewScope).AsTask().Result;
+	private static JsValue EngineEval(EcmaScriptEngine engine, Prepared<Script> program, bool startNewScope) => engine.Eval(new EcmaScriptProgram(program)).AsTask().Result;
 
 	[TestMethod]
 	public void EngineSynchronizesGlobalVariablesAndTheInPredicate()
@@ -68,19 +68,19 @@ public class EngineEvaluatorCoverageTest
 		var dataModel = new DataModelList { ["target"] = "old", ["nested"] = nested, ["setterCreations"] = 0 };
 		var engine = CreateEngine(dataModel);
 
-		await engine.Exec(Compile("target = 'new'"), startNewScope: true);
+		await engine.Exec(Compile("target = 'new'"));
 		Assert.AreEqual(expected: "new", dataModel["target"].AsString());
 
-		var memberSetter = await engine.Eval(Compile("setterCreations++, (__value => (nested.value = __value))"), startNewScope: true);
+		var memberSetter = await engine.Eval(Compile("setterCreations++, (__value => (nested.value = __value))"));
 		Assert.AreEqual(expected: 1, dataModel["setterCreations"].AsNumber().ToInt32());
 		engine.Call(memberSetter, new JsString("changed"));
 		Assert.AreEqual(expected: "changed", nested["value"].AsString());
 
-		await engine.Exec(Compile("var created = 42"), startNewScope: true);
-		Assert.AreEqual(expected: 42, (await engine.Eval(Compile("created"), startNewScope: true)).AsNumber());
+		await engine.Exec(Compile("var created = 42"));
+		Assert.AreEqual(expected: 42, (await engine.Eval(Compile("created"))).AsNumber());
 
-		await engine.Exec(Compile("var another = 43"), startNewScope: true);
-		Assert.AreEqual(expected: 43, (await engine.Eval(Compile("another"), startNewScope: true)).AsNumber());
+		await engine.Exec(Compile("var another = 43"));
+		Assert.AreEqual(expected: 43, (await engine.Eval(Compile("another"))).AsNumber());
 		Assert.AreEqual(expected: "undefined", EngineEval(engine, Compile("typeof __xtate_location_value").Script, startNewScope: false).AsString());
 	}
 
@@ -208,6 +208,24 @@ public class EngineEvaluatorCoverageTest
 		Assert.AreEqual(expected: "new", dataModel["target"].AsString());
 		Assert.AreEqual(expected: "member", nested["value"].AsString());
 		Assert.AreEqual(expected: "collision", collisionValue["value"].AsString());
+	}
+
+	[TestMethod]
+	public async Task LocationEvaluatorSetValueCreatesUnboundIdentifierLocation()
+	{
+		var dataModel = new DataModelList();
+		var engine = CreateEngine(dataModel);
+		var target = new EcmaScriptLocationExpressionEvaluator(
+						 Mock.Of<ILocationExpression>(expression => expression.Expression == "target"),
+						 Compile("target"))
+					 {
+						 EngineFactory = () => new ValueTask<EcmaScriptEngine>(engine)
+					 };
+
+		await target.SetValue(new TestObject("created"));
+
+		Assert.AreEqual(expected: "created", (await target.GetValue()).ToObject());
+		Assert.IsFalse(dataModel.ContainsKey(key: "target", caseInsensitive: false));
 	}
 
 	[TestMethod]

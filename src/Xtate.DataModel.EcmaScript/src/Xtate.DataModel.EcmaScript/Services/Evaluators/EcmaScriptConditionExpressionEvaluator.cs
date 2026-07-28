@@ -37,7 +37,7 @@ public class EcmaScriptConditionExpressionEvaluator(IConditionExpression conditi
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		var obj = await engine.Eval(program, startNewScope: true).ConfigureAwait(false);
+		var obj = await engine.Eval(program).ConfigureAwait(false);
 
 		return obj.AsBoolean();
 	}

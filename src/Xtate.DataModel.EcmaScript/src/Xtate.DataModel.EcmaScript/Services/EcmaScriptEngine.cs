@@ -96,17 +96,15 @@ public class EcmaScriptEngine
 		}
 	}
 
-	public ValueTask<JsValue> Eval(EcmaScriptProgram program, bool startNewScope)
+	public ValueTask<JsValue> Eval(EcmaScriptProgram program)
 	{
-		_ = startNewScope; // Retained for source and binary API compatibility.
 		SyncRootVariables(DataModelController.DataModel);
 
 		return new ValueTask<JsValue>(JintEngine.EvaluateAsync(program.Script));
 	}
 
-	public ValueTask Exec(EcmaScriptProgram program, bool startNewScope)
+	public ValueTask Exec(EcmaScriptProgram program)
 	{
-		_ = startNewScope; // Retained for source and binary API compatibility.
 		SyncRootVariables(DataModelController.DataModel);
 
 		return new ValueTask(JintEngine.EvaluateAsync(program.Script));
@@ -117,5 +115,12 @@ public class EcmaScriptEngine
 		SyncRootVariables(DataModelController.DataModel);
 
 		JintEngine.Call(callable, jsValues);
+	}
+
+	public void SetValue(JsValue property, JsValue value)
+	{
+		SyncRootVariables(DataModelController.DataModel);
+
+		JintEngine.Global.Set(property, value);
 	}
 }

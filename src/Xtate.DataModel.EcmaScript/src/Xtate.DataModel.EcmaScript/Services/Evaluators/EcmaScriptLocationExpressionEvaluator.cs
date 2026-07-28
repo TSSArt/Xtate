@@ -25,19 +25,63 @@ using JintIdentifier = Acornima.Ast.Identifier;
 
 namespace Xtate.DataModel.EcmaScript.Services;
 
-public class EcmaScriptLocationExpressionEvaluator(ILocationExpression locationExpression, EcmaScriptProgram program) : ILocationEvaluator, ILocationExpression, IAncestorProvider
+public class EcmaScriptLocationExpressionEvaluator : ILocationEvaluator, ILocationExpression, IAncestorProvider
 {
-	private readonly EcmaScriptProgram? _declare = CreateDeclare(program);
+	private readonly EcmaScriptProgram? _declare;
 
-	private readonly string? _name = CreateName(program);
+	private readonly ILocationExpression _locationExpression;
 
-	private readonly EcmaScriptProgram _setter = CreateSetter(locationExpression.Expression!);
+	private readonly string? _name;
+
+	private readonly EcmaScriptProgram _program;
+
+	private readonly JsValue? _property;
+
+	private readonly EcmaScriptProgram? _setter;
+
+	public EcmaScriptLocationExpressionEvaluator(ILocationExpression locationExpression, EcmaScriptProgram program)
+	{
+		_locationExpression = locationExpression;
+		_program = program;
+
+		var expression = ((ExpressionStatement)program.Script.Program!.Body.Single()).Expression;
+
+		switch (expression)
+		{
+			case null:
+				_declare = null;
+				_property = null;
+				_name = null;
+				_setter = null;
+
+				break;
+
+			case JintIdentifier identifier:
+				_declare = new EcmaScriptProgram(Engine.PrepareScript($@"var {identifier.Name};"));
+				_property = (JsValue)identifier.Name;
+				_name = identifier.Name;
+				_setter = null;
+
+				break;
+
+			case MemberExpression memberExpression:
+				_declare = null;
+				_property = null;
+				_name = ((JintIdentifier)memberExpression.Property).Name;
+				_setter = CreateSetter(locationExpression.Expression!);
+
+				break;
+
+			default:
+				throw Infra.Unmatched(expression);
+		}
+	}
 
 	public required Func<ValueTask<EcmaScriptEngine>> EngineFactory { private get; [SetByIoC] init; }
 
 #region Interface IAncestorProvider
 
-	object IAncestorProvider.Ancestor => locationExpression;
+	object IAncestorProvider.Ancestor => _locationExpression;
 
 #endregion
 
@@ -47,7 +91,7 @@ public class EcmaScriptLocationExpressionEvaluator(ILocationExpression locationE
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		return new EcmaScriptObject(await engine.Eval(program, startNewScope: true).ConfigureAwait(false));
+		return new EcmaScriptObject(await engine.Eval(_program).ConfigureAwait(false));
 	}
 
 	public ValueTask<string> GetName() => new(_name ?? throw new ExecutionException(Resources.Exception_NameOfLocationExpressionCantBeEvaluated));
@@ -56,16 +100,24 @@ public class EcmaScriptLocationExpressionEvaluator(ILocationExpression locationE
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 		var rightValue = value is EcmaScriptObject ecmaScriptObject ? ecmaScriptObject.JsValue : JsValue.FromObject(engine.JintEngine, value.ToObject());
-		var setter = await engine.Eval(_setter, startNewScope: true).ConfigureAwait(false);
 
-		engine.Call(setter, rightValue);
+		if (_property is not null)
+		{
+			engine.SetValue(_property, rightValue);
+		}
+		else if (_setter is not null)
+		{
+			var setter = await engine.Eval(_setter).ConfigureAwait(false);
+
+			engine.Call(setter, rightValue);
+		}
 	}
 
 #endregion
 
 #region Interface ILocationExpression
 
-	public string? Expression => locationExpression.Expression;
+	public string? Expression => _locationExpression.Expression;
 
 #endregion
 
@@ -78,32 +130,7 @@ public class EcmaScriptLocationExpressionEvaluator(ILocationExpression locationE
 
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		await engine.Exec(_declare, startNewScope: true).ConfigureAwait(false);
-	}
-
-	private static EcmaScriptProgram? CreateDeclare(EcmaScriptProgram program)
-	{
-		var expression = ((ExpressionStatement)program.Script.Program!.Body.Single()).Expression;
-
-		if (expression is not JintIdentifier identifier)
-		{
-			return null;
-		}
-
-		return new EcmaScriptProgram(Engine.PrepareScript($@"var {identifier.Name};"));
-	}
-
-	private static string? CreateName(EcmaScriptProgram program)
-	{
-		var expression = ((ExpressionStatement)program.Script.Program!.Body.Single()).Expression;
-
-		return expression switch
-			   {
-				   null                              => null,
-				   JintIdentifier identifier         => identifier.Name,
-				   MemberExpression memberExpression => ((JintIdentifier)memberExpression.Property).Name,
-				   _                                 => throw Infra.Unmatched(expression)
-			   };
+		await engine.Exec(_declare).ConfigureAwait(false);
 	}
 
 	private static EcmaScriptProgram CreateSetter(string locationExpression)

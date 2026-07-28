@@ -39,7 +39,7 @@ public class EcmaScriptValueExpressionEvaluator(IValueExpression valueExpression
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		var value = await engine.Eval(program, startNewScope: true).ConfigureAwait(false);
+		var value = await engine.Eval(program).ConfigureAwait(false);
 
 		var array = value.AsObject();
 
@@ -61,7 +61,7 @@ public class EcmaScriptValueExpressionEvaluator(IValueExpression valueExpression
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		var value = await engine.Eval(program, startNewScope: true).ConfigureAwait(false);
+		var value = await engine.Eval(program).ConfigureAwait(false);
 
 		return (int)value.AsNumber();
 	}
@@ -74,7 +74,7 @@ public class EcmaScriptValueExpressionEvaluator(IValueExpression valueExpression
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		var value = await engine.Eval(program, startNewScope: true).ConfigureAwait(false);
+		var value = await engine.Eval(program).ConfigureAwait(false);
 
 		return new EcmaScriptObject(value);
 	}
@@ -87,7 +87,7 @@ public class EcmaScriptValueExpressionEvaluator(IValueExpression valueExpression
 	{
 		var engine = await EngineFactory().ConfigureAwait(false);
 
-		var value = await engine.Eval(program, startNewScope: true).ConfigureAwait(false);
+		var value = await engine.Eval(program).ConfigureAwait(false);
 
 		return value.ToString();
 	}
