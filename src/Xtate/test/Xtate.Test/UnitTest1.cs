@@ -30,7 +30,7 @@ public class UnitTestModule : Module<SerilogLoggingModule, LogToConsoleModule>
 {
 	protected override void AddServices()
 	{
-		var graylogSinkOptions = new GraylogSinkOptions { HostnameOrAddress = "log", Facility = "UnitTest" };
+		_ = new GraylogSinkOptions { HostnameOrAddress = "log", Facility = "UnitTest" };
 
 		//Services.Configure<SerilogLoggerOptions>(options => options.MinimumLevel.Verbose().WriteTo.Graylog(graylogSinkOptions));
 	}
