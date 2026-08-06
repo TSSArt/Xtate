@@ -39,7 +39,7 @@ namespace Xtate.DataModel.EcmaScript.Test.UnitTests;
 [TestClass]
 public class EngineEvaluatorCoverageTest
 {
-	private static JsValue EngineEval(EcmaScriptEngine engine, Prepared<Script> program, bool startNewScope) => engine.Eval(new EcmaScriptProgram(program)).AsTask().Result;
+	private static JsValue EngineEval(EcmaScriptEngine engine, Prepared<Script> program) => engine.Eval(new EcmaScriptProgram(program)).AsTask().Result;
 
 	[TestMethod]
 	public void EngineSynchronizesGlobalVariablesAndTheInPredicate()
@@ -49,14 +49,14 @@ public class EngineEvaluatorCoverageTest
 		inState.Setup(controller => controller.InState(It.Is<IIdentifier>(id => id.Value == "active"))).Returns(true);
 		var engine = CreateEngine(dataModel, inState.Object);
 
-		Assert.AreEqual(expected: "root", EngineEval(engine, Compile("existing").Script, startNewScope: false).AsString());
-		Assert.IsTrue(EngineEval(engine, Compile("In('active')").Script, startNewScope: true).AsBoolean());
-		Assert.IsFalse(EngineEval(engine, Compile("In('inactive')").Script, startNewScope: true).AsBoolean());
+		Assert.AreEqual(expected: "root", EngineEval(engine, Compile("existing").Script).AsString());
+		Assert.IsTrue(EngineEval(engine, Compile("In('active')").Script).AsBoolean());
+		Assert.IsFalse(EngineEval(engine, Compile("In('inactive')").Script).AsBoolean());
 
 		dataModel["added"] = 17;
-		Assert.AreEqual(expected: 17, EngineEval(engine, Compile("added").Script, startNewScope: false).AsNumber());
+		Assert.AreEqual(expected: 17, EngineEval(engine, Compile("added").Script).AsNumber());
 		dataModel.RemoveFirst(key: "existing", caseInsensitive: false);
-		Assert.AreEqual(expected: "undefined", EngineEval(engine, Compile("typeof existing").Script, startNewScope: false).AsString());
+		Assert.AreEqual(expected: "undefined", EngineEval(engine, Compile("typeof existing").Script).AsString());
 		Assert.AreEqual(expected: "not-a-variable", dataModel[string.Empty].AsString());
 	}
 
@@ -81,7 +81,7 @@ public class EngineEvaluatorCoverageTest
 
 		await engine.Exec(Compile("var another = 43"));
 		Assert.AreEqual(expected: 43, (await engine.Eval(Compile("another"))).AsNumber());
-		Assert.AreEqual(expected: "undefined", EngineEval(engine, Compile("typeof __xtate_location_value").Script, startNewScope: false).AsString());
+		Assert.AreEqual(expected: "undefined", EngineEval(engine, Compile("typeof __xtate_location_value").Script).AsString());
 	}
 
 	[TestMethod]

@@ -31,9 +31,7 @@ namespace Xtate;
 [InstantiatedByIoC]
 public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitialization, IAsyncDisposable, IDisposable
 {
-	private readonly AsyncInit<XtateApplication> _asyncHostInit = new(app => app.Init());
-
-	private IStateMachineHost _stateMachineHost;
+	private readonly AsyncInit<XtateApplication, IStateMachineHost> _asyncHostInit = new(app => app.StartHost());
 
 #region Interface IAsyncDisposable
 
@@ -65,14 +63,16 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 
 #endregion
 
-	private async ValueTask Init()
+	private async ValueTask<IStateMachineHost> StartHost()
 	{
-		_stateMachineHost = await serviceProvider.GetRequiredService<IStateMachineHost>().ConfigureAwait(false);
+		var stateMachineHost = await serviceProvider.GetRequiredService<IStateMachineHost>().ConfigureAwait(false);
 
-		await _stateMachineHost.Start().ConfigureAwait(false);
+		await stateMachineHost.Start().ConfigureAwait(false);
+
+		return stateMachineHost;
 	}
 
-	public ValueTask Stop() => _stateMachineHost.Stop();
+	public ValueTask Stop() => _asyncHostInit.Value.Stop();
 
 	protected virtual void Dispose(bool disposing)
 	{

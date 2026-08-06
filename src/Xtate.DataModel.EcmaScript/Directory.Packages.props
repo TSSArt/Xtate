@@ -7,7 +7,7 @@
 
 	<ItemGroup>
 		<PackageVersion Include="Xtate.Core" Version="0.*" />
-		<PackageVersion Include="Jint" Version="4.15.1" />
+		<PackageVersion Include="Jint" Version="4.15.3" />
 	</ItemGroup>
 
 </Project>
