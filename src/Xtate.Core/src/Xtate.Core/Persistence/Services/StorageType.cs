@@ -23,5 +23,7 @@ public enum StorageType
 
 	StateMachineContext,
 
-	HostContext
+	HostContext,
+
+	StateMachineEvents
 }
