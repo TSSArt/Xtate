@@ -34,7 +34,7 @@ internal class DataModelListWrapper(Engine engine, DataModelList list) : IList<J
 
 	public void CopyTo(JsValue?[] array, int arrayIndex)
 	{
-		for (var i = 0; i < list.Count; i ++)
+		for (var i = 0; i < list.Count; i++)
 		{
 			array[arrayIndex + i] = ToJsValue(list[i]);
 		}

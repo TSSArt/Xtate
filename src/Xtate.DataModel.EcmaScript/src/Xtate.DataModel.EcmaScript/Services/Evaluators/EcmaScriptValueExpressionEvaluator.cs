@@ -45,7 +45,7 @@ public class EcmaScriptValueExpressionEvaluator(IValueExpression valueExpression
 
 		var result = new IObject[(int)array.Get(@"length").AsNumber()];
 
-		for (var index = 0; index < result.Length; index ++)
+		for (var index = 0; index < result.Length; index++)
 		{
 			result[index] = new EcmaScriptObject(array.Get(index.ToString()));
 		}
