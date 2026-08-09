@@ -46,7 +46,7 @@ public class PersistedIncomingEvent : IncomingEvent, IStoreSupport
 
 #region Interface IStoreSupport
 
-	void IStoreSupport.Store(Bucket bucket)
+	public void Store(Bucket bucket)
 	{
 		bucket.Add(Key.TypeInfo, TypeInfo.EventObject);
 		bucket.AddEventName(Key.Name, Name);
