@@ -25,6 +25,8 @@ public interface IRouterEvent : IIncomingEvent
 {
 	ServiceId SenderServiceId { get; }
 
+	ServiceId? TargetServiceId { get; }
+
 	DataModelList? IoProcessorData { get; }
 
 	int DelayMs { get; }
