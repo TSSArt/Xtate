@@ -71,6 +71,7 @@ public class LoggerCoverageTest
 		StringAssert.Contains(listener.Output, substring: "value");
 		StringAssert.Contains(listener.Output, substring: "long");
 		StringAssert.Contains(listener.Output, substring: "p16");
+		Assert.ThrowsExactly<InvalidOperationException>(() => provider.IsEnabled((Level)int.MaxValue));
 	}
 
 	[TestMethod]
@@ -253,7 +254,7 @@ public class LoggerCoverageTest
 
 		public IEnumerable<LoggingParameter>? EnumerateProperties<T>(T entity)
 		{
-			Calls ++;
+			Calls++;
 
 			return parameter is { } value ? [value] : null;
 		}
@@ -271,7 +272,7 @@ public class LoggerCoverageTest
 
 		public IEnumerable<LoggingParameter> EnumerateProperties()
 		{
-			Calls ++;
+			Calls++;
 
 			return [parameter];
 		}

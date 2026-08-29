@@ -38,7 +38,8 @@ public class ExternalServiceClass(
 	  ICaseSensitivity,
 	  IStateMachineSessionId,
 	  IStateMachineLocation,
-	  IParentEventDispatcher
+	  IParentEventDispatcher,
+	  IParentStateMachineSessionId
 {
 	private FullUri? _origin;
 
@@ -69,7 +70,7 @@ public class ExternalServiceClass(
 
 #region Interface IExternalServiceInvokeId
 
-	InvokeId IExternalServiceInvokeId.InvokeId => invokeData.InvokeId;
+	public InvokeId InvokeId => invokeData.InvokeId;
 
 #endregion
 
@@ -95,6 +96,12 @@ public class ExternalServiceClass(
 
 #endregion
 
+#region Interface IParentStateMachineSessionId
+
+	SessionId IParentStateMachineSessionId.ParentSessionId { get; } = stateMachineSessionId.SessionId;
+
+#endregion
+
 #region Interface IStateMachineLocation
 
 	Uri? IStateMachineLocation.Location { get; } = stateMachineLocation.Location;
@@ -107,7 +114,7 @@ public class ExternalServiceClass(
 
 #endregion
 
-	public void AddServices(IServiceCollection services)
+	public virtual void AddServices(IServiceCollection services)
 	{
 		Func<IServiceProvider, ExternalServiceClass> self = _ => this;
 
@@ -119,5 +126,6 @@ public class ExternalServiceClass(
 		services.AddForwarding<IExternalServiceSource>(self);
 		services.AddForwarding<IExternalServiceParameters>(self);
 		services.AddForwarding<IParentEventDispatcher>(self);
+		services.AddForwarding<IParentStateMachineSessionId>(self);
 	}
 }

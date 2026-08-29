@@ -69,9 +69,11 @@ public class StateMachineHostModelCoverageTest
 	public async Task ScheduledEventCopiesRouterEventAndExposesCancelableToken()
 	{
 		var sender = SessionId.FromString("sender");
+		var target = SessionId.FromString("target");
 		var source = new RouterEventSource
 					 {
 						 SenderServiceId = sender,
+						 TargetServiceId = target,
 						 IoProcessorData = new DataModelList { ["key"] = new DataModelValue("value") },
 						 DelayMs = 25,
 						 TargetType = new FullUri("https://example.test/type"),
@@ -88,6 +90,7 @@ public class StateMachineHostModelCoverageTest
 		var scheduledEvent = new TestScheduledEvent(source);
 
 		Assert.AreSame(sender, scheduledEvent.SenderServiceId);
+		Assert.AreSame(target, scheduledEvent.TargetServiceId);
 		Assert.AreSame(source.IoProcessorData, scheduledEvent.IoProcessorData);
 		Assert.AreEqual(expected: 25, scheduledEvent.DelayMs);
 		Assert.AreEqual(source.TargetType, scheduledEvent.TargetType);
@@ -106,7 +109,8 @@ public class StateMachineHostModelCoverageTest
 		Assert.IsTrue(scheduledEvent.CancellationToken.IsCancellationRequested);
 
 		await scheduledEvent.CancelAsync();
-		await scheduledEvent.Dispose();
+		scheduledEvent.Dispose();
+		CollectionAssert.AreEqual(new[] { true }, scheduledEvent.DisposeArguments);
 		Assert.ThrowsExactly<ObjectDisposedException>([ExcludeFromCodeCoverage]() => _ = scheduledEvent.CancellationToken.WaitHandle);
 	}
 
@@ -134,6 +138,8 @@ public class StateMachineHostModelCoverageTest
 
 		public ServiceId SenderServiceId { get; init; } = null!;
 
+		public ServiceId? TargetServiceId { get; init; }
+
 		public DataModelList? IoProcessorData { get; init; }
 
 		public int DelayMs { get; init; }
@@ -147,7 +153,13 @@ public class StateMachineHostModelCoverageTest
 
 	private sealed class TestScheduledEvent(IRouterEvent routerEvent) : ScheduledEvent(routerEvent)
 	{
-		// ReSharper disable once RedundantOverriddenMember
-		public override ValueTask Dispose() => base.Dispose();
+		public List<bool> DisposeArguments { get; } = [];
+
+		protected override void Dispose(bool disposing)
+		{
+			DisposeArguments.Add(disposing);
+
+			base.Dispose(disposing);
+		}
 	}
 }

@@ -26,11 +26,11 @@ public partial class DataModelList : IList<DataModelValue>
 		Infra.Requires(array);
 
 		if (index < 0 || index >= array.Length) throw new ArgumentOutOfRangeException(nameof(index), Resources.Exception_IndexShouldBeNonNegativeAndLessThanAarraySize);
-		if (_count - index < array.Length) throw new ArgumentException(Resources.Exception_DestinationArrayIsNotLongEnough, nameof(array));
+		if (_count > array.Length - index) throw new ArgumentException(Resources.Exception_DestinationArrayIsNotLongEnough, nameof(array));
 
 		foreach (var value in Values)
 		{
-			array[index ++] = value;
+			array[index++] = value;
 		}
 	}
 
@@ -102,12 +102,12 @@ public partial class DataModelList : IList<DataModelValue>
 		{
 			if (start > 0)
 			{
-				start --;
+				start--;
 
 				continue;
 			}
 
-			array[index ++] = value;
+			array[index++] = value;
 
 			if (index == length)
 			{

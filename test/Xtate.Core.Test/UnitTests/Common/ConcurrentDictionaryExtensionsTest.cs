@@ -116,14 +116,14 @@ public class ConcurrentDictionaryExtensionsTest
 	}
 
 	[TestMethod]
-	public void TryTake_Concurrent_ShouldHandleMultipleThreads()
+	public async Task TryTake_Concurrent_ShouldHandleMultipleThreads()
 	{
 		// Arrange
 		var dict = new ConcurrentDictionary<int, string>();
 		var tasks = new List<Task>();
 
 		// Add items
-		for (var i = 0; i < 10; i ++)
+		for (var i = 0; i < 10; i++)
 		{
 			dict.TryAdd(i, $"value{i}");
 		}
@@ -131,7 +131,7 @@ public class ConcurrentDictionaryExtensionsTest
 		var removedCount = 0;
 
 		// Act - Remove items concurrently
-		for (var i = 0; i < 10; i ++)
+		for (var i = 0; i < 10; i++)
 		{
 			tasks.Add(
 				Task.Run(() =>
@@ -143,7 +143,7 @@ public class ConcurrentDictionaryExtensionsTest
 						 }));
 		}
 
-		Task.WaitAll([.. tasks]);
+		await Task.WhenAll(tasks);
 
 		// Assert
 		Assert.AreEqual(expected: 10, removedCount);

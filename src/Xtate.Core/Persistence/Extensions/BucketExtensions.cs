@@ -43,7 +43,7 @@ public static class BucketExtensions
 
 			var listStorage = bucket.Nested(key);
 
-			for (var i = 0; i < array.Length; i ++)
+			for (var i = 0; i < array.Length; i++)
 			{
 				array[i].UseAncestor.As<IStoreSupport>().Store(listStorage.Nested(i));
 			}
@@ -60,7 +60,7 @@ public static class BucketExtensions
 
 			var builder = ImmutableArray.CreateBuilder<TValue>(length);
 
-			for (var i = 0; i < length; i ++)
+			for (var i = 0; i < length; i++)
 			{
 				var item = factory(itemsBucket.Nested(i)) ?? throw new PersistenceException(Resources.Exception_ItemCantBeNull);
 
@@ -119,6 +119,9 @@ public static class BucketExtensions
 		public int GetInt32<TKey>(TKey key) where TKey : notnull => bucket.TryGet(key, out int value) ? value : throw new KeyNotFoundException(Res.Format(Resources.Exception_KeyNotFound, key));
 
 		public bool GetBoolean<TKey>(TKey key) where TKey : notnull => bucket.TryGet(key, out bool value) ? value : throw new KeyNotFoundException(Res.Format(Resources.Exception_KeyNotFound, key));
+
+		public DateTime GetDateTime<TKey>(TKey key) where TKey : notnull =>
+			bucket.TryGet(key, out DateTime value) ? value : throw new KeyNotFoundException(Res.Format(Resources.Exception_KeyNotFound, key));
 
 		public string? GetString<TKey>(TKey key) where TKey : notnull => bucket.TryGet(key, out string? value) ? value : null;
 

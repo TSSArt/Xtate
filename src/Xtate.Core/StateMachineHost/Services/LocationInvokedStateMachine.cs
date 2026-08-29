@@ -16,19 +16,32 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using Xtate.Class;
-using Xtate.DataModel;
-using Xtate.Interpreter;
 using Xtate.IoC;
+using Xtate.StateMachine;
 
 namespace Xtate.StateMachineHost.Services;
 
-public class ScxmlStringChildStateMachine(string scxml) : ScxmlStringStateMachine(scxml), IParentEventDispatcher
+public class LocationInvokedStateMachine : LocationStateMachine, IInvokedStateMachine
 {
-	public required IEventDispatcher? ParentEventDispatcher { private get; [SetByIoC] init; }
+	public LocationInvokedStateMachine(Uri? baseUri, string relativeUri) : base(baseUri, relativeUri) { }
 
-#region Interface IEventDispatcher
+	public LocationInvokedStateMachine(Uri? baseUri, Uri relativeUri) : base(baseUri, relativeUri) { }
 
-	public ValueTask Dispatch(IIncomingEvent incomingEvent, CancellationToken token) => ParentEventDispatcher?.Dispatch(incomingEvent, token) ?? default;
+#region Interface IExternalServiceInvokeId
+
+	public required InvokeId InvokeId { get; init; }
+
+#endregion
+
+#region Interface IExternalServiceType
+
+	public required FullUri Type { get; init; }
+
+#endregion
+
+#region Interface IParentStateMachineSessionId
+
+	public required SessionId ParentSessionId { get; init; }
 
 #endregion
 
@@ -36,6 +49,9 @@ public class ScxmlStringChildStateMachine(string scxml) : ScxmlStringStateMachin
 	{
 		base.AddServices(services);
 
-		services.AddForwarding<IParentEventDispatcher>(_ => this);
+		services.AddForwarding<IInvokedStateMachine>(_ => this);
+		services.AddForwarding<IParentStateMachineSessionId>(_ => this);
+		services.AddForwarding<IExternalServiceInvokeId>(_ => this);
+		services.AddForwarding<IExternalServiceType>(_ => this);
 	}
 }

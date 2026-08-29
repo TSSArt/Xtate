@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2026 Sergii Artemenko
+// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -15,9 +15,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace Xtate.StateMachineHost;
+using Xtate.IoC.Tools;
+using Xtate.StateMachineHost;
 
-public interface IExternalServiceRunner
+namespace Xtate.Persistence.Services;
+
+[InstantiatedByIoC]
+public class PersistedStateMachineHost : StateMachineHost.Services.StateMachineHost
 {
-	ValueTask WaitForCompletion();
+	public required Deferred<IStateMachineScopeManager> ScopeManager { private get; [SetByIoC] init; }
+
+	protected override async ValueTask Start()
+	{
+		await ScopeManager().ConfigureAwait(false);
+
+		await base.Start().ConfigureAwait(false);
+	}
 }

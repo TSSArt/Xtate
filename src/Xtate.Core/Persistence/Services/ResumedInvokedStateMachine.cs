@@ -15,24 +15,33 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-using Xtate.Class;
-using Xtate.DataModel;
-using Xtate.Interpreter;
 using Xtate.IoC;
+using Xtate.StateMachine;
+using Xtate.StateMachineHost;
 
-namespace Xtate.StateMachineHost.Services;
+namespace Xtate.Persistence.Services;
 
-public class LocationChildStateMachine : LocationStateMachine, IParentEventDispatcher
+public class ResumedInvokedStateMachine(
+	SessionId sessionId,
+	SessionId parentSessionId,
+	InvokeId invokeId,
+	FullUri type) : ResumedStateMachine(sessionId), IInvokedStateMachine
 {
-	public LocationChildStateMachine(Uri? baseUri, string relativeUri) : base(baseUri, relativeUri) { }
+#region Interface IExternalServiceInvokeId
 
-	public LocationChildStateMachine(Uri? baseUri, Uri relativeUri) : base(baseUri, relativeUri) { }
+	public InvokeId InvokeId { get; } = invokeId;
 
-	public required IEventDispatcher? ParentEventDispatcher { private get; [SetByIoC] init; }
+#endregion
 
-#region Interface IEventDispatcher
+#region Interface IExternalServiceType
 
-	public ValueTask Dispatch(IIncomingEvent incomingEvent, CancellationToken token) => ParentEventDispatcher?.Dispatch(incomingEvent, token) ?? ValueTask.CompletedTask;
+	public FullUri Type { get; } = type;
+
+#endregion
+
+#region Interface IParentStateMachineSessionId
+
+	public SessionId ParentSessionId { get; } = parentSessionId;
 
 #endregion
 
@@ -40,6 +49,9 @@ public class LocationChildStateMachine : LocationStateMachine, IParentEventDispa
 	{
 		base.AddServices(services);
 
-		services.AddForwarding<IParentEventDispatcher>(_ => this);
+		services.AddForwarding<IInvokedStateMachine>(_ => this);
+		services.AddForwarding<IParentStateMachineSessionId>(_ => this);
+		services.AddForwarding<IExternalServiceInvokeId>(_ => this);
+		services.AddForwarding<IExternalServiceType>(_ => this);
 	}
 }
