@@ -321,6 +321,9 @@
   <data name="ErrorMessage_MustBePresentAtLeastEventOrConditionOrTargetInTransitionElement" xml:space="preserve">
     <value>Must be present at least Event or Condition or Target in Transition element.</value>
   </data>
+  <data name="ErrorMessage_StateIdentifiersMustBeUnique" xml:space="preserve">
+    <value>State identifiers must be unique.</value>
+  </data>
   <data name="Exception_ValueCannotBeParsed" xml:space="preserve">
     <value>Value cannot be parsed for type {0}.</value>
   </data>
@@ -353,6 +356,9 @@
   </data>
   <data name="ErrorMessage_DetectedUnknownElement" xml:space="preserve">
     <value>Detected unknown element &lt;{0}&gt;.</value>
+  </data>
+  <data name="ErrorMessage_DetectedUnknownAttribute" xml:space="preserve">
+    <value>Detected unknown attribute '{0}'.</value>
   </data>
   <data name="ErrorMessage_MissedRequiredElements" xml:space="preserve">
     <value>Missed required elements &lt;{0}&gt;.</value>

@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.IO;
 using System.Xml;
 using Xtate.Ancestor.Extensions;
 using Xtate.StateMachine;
@@ -27,6 +28,10 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 {
 	private const string Space = " ";
 
+	private static readonly char[] XmlChars = ['<', '&', ']'];
+
+	private static readonly XmlReaderSettings WriteInlineContentSettings = new() { ConformanceLevel = ConformanceLevel.Fragment, DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+
 	public void Serialize(IStateMachine stateMachine) => Visit(ref stateMachine);
 
 	protected override void Visit(ref IStateMachine entity)
@@ -36,9 +41,26 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 		writer.WriteStartElement(prefix: "", localName: "scxml", Const.ScxmlNs);
 		writer.WriteAttributeString(localName: "version", value: @"1.0");
 
+		if (entity.Name is { } name)
+		{
+			writer.WriteAttributeString(localName: "name", name);
+		}
+
 		if (entity.DataModelType is { } dataModelType)
 		{
 			writer.WriteAttributeString(localName: "datamodel", dataModelType);
+		}
+
+		var binding = entity.Binding switch
+					  {
+						  BindingType.Early => null,
+						  BindingType.Late  => @"late",
+						  _                 => throw Infra.Unmatched(entity.Binding)
+					  };
+
+		if (binding is not null)
+		{
+			writer.WriteAttributeString(localName: "binding", binding);
 		}
 
 		var target = entity.Initial?.Transition?.Target ?? default;
@@ -221,6 +243,29 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 			writer.WriteString(converter(item));
 
 			writeDelimiter = true;
+		}
+	}
+
+	private void WriteInlineContent(string value)
+	{
+		try
+		{
+			if (value.IndexOfAny(XmlChars) >= 0)
+			{
+				using var reader = XmlReader.Create(new StringReader(value), WriteInlineContentSettings);
+
+				while (reader.Read()) { }
+			}
+			else
+			{
+				XmlConvert.VerifyXmlChars(value);
+			}
+
+			writer.WriteRaw(value);
+		}
+		catch (XmlException)
+		{
+			writer.WriteString(value);
 		}
 	}
 
@@ -456,6 +501,16 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 			writer.WriteAttributeString(localName: "expr", expression);
 		}
 
+		if (entity.Type is { } type)
+		{
+			writer.WriteAttributeString(localName: "type", type);
+		}
+
+		if (entity.Attribute is { } attribute)
+		{
+			writer.WriteAttributeString(localName: "attr", attribute);
+		}
+
 		base.Visit(ref entity);
 
 		writer.WriteEndElement();
@@ -622,7 +677,7 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 
 		if (entity.Value is { } value)
 		{
-			writer.WriteRaw(value);
+			WriteInlineContent(value);
 		}
 	}
 
@@ -632,7 +687,7 @@ public class ScxmlSerializerWriter(XmlWriter writer) : StateMachineVisitor
 
 		if (entity.Value is { } value)
 		{
-			writer.WriteRaw(value);
+			WriteInlineContent(value);
 		}
 	}
 
