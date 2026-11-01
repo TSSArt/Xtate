@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2025 Sergii Artemenko
+﻿// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -15,13 +15,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-using Xtate.Builder;
-using Xtate.Core;
+using Xtate.DataModel.EcmaScript.DependencyInjection;
 using Xtate.IoC;
+using Xtate.StateMachineFluentBuilder.DependencyInjection;
+using Xtate.StateMachineHost.DependencyInjection;
 
 namespace Xtate;
 
 public class XtateModule : Module<StateMachineProcessorModule, EcmaScriptDataModelHandlerModule, StateMachineFluentBuilderModule>
 {
-    protected override void AddServices() { }
+	protected override void AddServices()
+	{
+		Services.AddShared(SharedWithin.Container, sp => new XtateApplication(sp));
+	}
 }

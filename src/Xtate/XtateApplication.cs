@@ -1,4 +1,4 @@
-﻿// Copyright © 2019-2025 Sergii Artemenko
+﻿// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -17,167 +17,146 @@
 
 using System;
 using System.Threading.Tasks;
-using Xtate.Builder;
-using Xtate.Core;
+using JetBrains.Annotations;
+using Xtate.Class;
+using Xtate.DataTypes;
 using Xtate.IoC;
+using Xtate.StateMachine;
+using Xtate.StateMachineHost;
+using Xtate.StateMachineHost.Services;
 using IServiceProvider = Xtate.IoC.IServiceProvider;
 
 namespace Xtate;
 
-public class XtateApplicationOptions
+[InstantiatedByIoC]
+public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitialization, IAsyncDisposable, IDisposable
 {
-	//public bool EnableIocDebug { get; set; } = false;
-}
-
-public class XtateApplicationBuilder
-{
-    private readonly ServiceCollection _services = [];
-
-    private readonly XtateApplicationOptions _options = new();
-
-    public XtateApplicationBuilder()
-    {
-        _services.AddModule<XtateModule>();
-    }
-
-    public XtateApplicationBuilder AddServices(Action<IServiceCollection> addServices)
-    {
-        addServices(_services);
-
-        return this;
-    }
-
-    public XtateApplicationBuilder AddModule<TModule>() where TModule : IModule, new()
-    {
-        _services.AddModule<TModule>();
-
-        return this;
-    }
-
-    public XtateApplicationBuilder Configure<TOptions>(Action<TOptions> setOptions)
-    {
-        _services.Configure(setOptions);
-
-        return this;
-    }
-
-	public XtateApplicationBuilder SetOptions(Action<XtateApplicationOptions> setOptions)
-    {
-        setOptions(_options);
-
-        return this;
-    }
-
-    public XtateApplication Build()
-    {
-       /* if (_options.EnableIocDebug)
-        {
-            _services.AddModule<IocDebugModule>();
-        }*/
-
-        return new XtateApplication(_services.BuildProvider());
-    }
-}
-
-public class XtateApplication : IAsyncDisposable
-{
-    private readonly IServiceProvider _serviceProvider;
-
-    internal XtateApplication(IServiceProvider serviceProvider) => _serviceProvider = serviceProvider;
+	private readonly AsyncInit<XtateApplication, IStateMachineHost> _asyncHostInit = new(app => app.StartHost());
 
 #region Interface IAsyncDisposable
 
-    public async ValueTask DisposeAsync() => await Disposer.DisposeAsync(_serviceProvider).ConfigureAwait(false);
+	public async ValueTask DisposeAsync()
+	{
+		await DisposeAsyncCore().ConfigureAwait(false);
+
+		Dispose(false);
+
+		GC.SuppressFinalize(this);
+	}
 
 #endregion
 
-    public static XtateApplication Create() => CreateBuilder().Build();
+#region Interface IAsyncInitialization
 
-    public static XtateApplicationBuilder CreateBuilder() => new();
+	public ValueTask InitializeAsync() => AsyncInit.For(this).Run(_asyncHostInit);
 
-    public StateMachineFluentBuilder CreateStateMachineBuilder() => _serviceProvider.GetRequiredServiceSync<StateMachineFluentBuilder>();
+#endregion
 
-    public async ValueTask Start()
-    {
-        //var host = await _serviceProvider.GetRequiredService<IHostController>().ConfigureAwait(false);
+#region Interface IDisposable
 
-        //await host.StartHost().ConfigureAwait(false);
-    }
+	public void Dispose()
+	{
+		Dispose(true);
 
-    public async ValueTask Stop()
-    {
-        //var host = await _serviceProvider.GetRequiredService<IHostController>().ConfigureAwait(false);
+		GC.SuppressFinalize(this);
+	}
 
-        //await host.StopHost().ConfigureAwait(false);
-    }
+#endregion
 
-    private ValueTask<IStateMachineScopeManager> GetStateMachineScopeManager() => _serviceProvider.GetRequiredService<IStateMachineScopeManager>();
+	private async ValueTask<IStateMachineHost> StartHost()
+	{
+		var stateMachineHost = await serviceProvider.GetRequiredService<IStateMachineHost>().ConfigureAwait(false);
 
-    public async ValueTask<DataModelValue> ExecuteStateMachine(IStateMachine stateMachine,
-                                                               DataModelValue arguments = default,
-                                                               SessionId? sessionId = null,
-                                                               Uri? location = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+		await stateMachineHost.Start().ConfigureAwait(false);
 
-        var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		return stateMachineHost;
+	}
 
-        return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+	public ValueTask Stop() => _asyncHostInit.Value.Stop();
 
-    public async ValueTask StartStateMachine(IStateMachine stateMachine,
-                                             DataModelValue arguments = default,
-                                             SessionId? sessionId = null,
-                                             Uri? location = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+	protected virtual void Dispose(bool disposing)
+	{
+		if (disposing)
+		{
+			Disposer.Dispose(serviceProvider);
+		}
+	}
 
-        var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+	protected virtual ValueTask DisposeAsyncCore() => Disposer.DisposeAsync(serviceProvider);
 
-        await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+	public static ValueTask<XtateApplication> Start() => CreateBuilder().Start();
 
-    public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+	public static XtateApplicationBuilder CreateBuilder() => new();
 
-        var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
+	public StateMachineFluentBuilder.StateMachineFluentBuilder CreateStateMachineBuilder() => serviceProvider.GetRequiredServiceSync<StateMachineFluentBuilder.StateMachineFluentBuilder>();
 
-        return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+	private ValueTask<IStateMachineScopeManager> GetStateMachineScopeManager() => serviceProvider.GetRequiredService<IStateMachineScopeManager>();
 
-    public async ValueTask StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+	public async ValueTask<DataModelValue> ExecuteStateMachine(IStateMachine stateMachine,
+															   DataModelValue arguments = default,
+															   SessionId? sessionId = null,
+															   Uri? location = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-        var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
+		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-        await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
 
-    public async ValueTask<DataModelValue> ExecuteStateMachine(string scxml,
-                                                               DataModelValue arguments = default,
-                                                               SessionId? sessionId = null,
-                                                               Uri? location = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+	public async ValueTask<StateMachineResult> StartStateMachine(IStateMachine stateMachine,
+																 DataModelValue arguments = default,
+																 SessionId? sessionId = null,
+																 Uri? location = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-        var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-        return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
 
-    public async ValueTask StartStateMachine(string scxml,
-                                             DataModelValue arguments = default,
-                                             SessionId? sessionId = null,
-                                             Uri? location = null)
-    {
-        var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-        var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
 
-        await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
-    }
+		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
+
+	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+
+		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
+
+		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
+
+	public async ValueTask<DataModelValue> ExecuteStateMachine(string scxml,
+															   DataModelValue arguments = default,
+															   SessionId? sessionId = null,
+															   Uri? location = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+
+		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+
+		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
+
+	public async ValueTask<StateMachineResult> StartStateMachine(string scxml,
+																 DataModelValue arguments = default,
+																 SessionId? sessionId = null,
+																 Uri? location = null)
+	{
+		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
+
+		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+
+		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+	}
 
 	public async ValueTask DestroyStateMachine(SessionId sessionId)
 	{

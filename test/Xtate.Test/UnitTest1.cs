@@ -1,4 +1,4 @@
-// Copyright © 2019-2025 Sergii Artemenko
+// Copyright © 2019-2026 Sergii Artemenko
 // 
 // This file is part of the Xtate project. <https://xtate.net/>
 // 
@@ -17,89 +17,90 @@
 
 //using Microsoft.Extensions.DependencyInjection;
 
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Serilog.Sinks.Graylog;
-using Xtate.Core;
 using Xtate.IoC;
+using Xtate.Logging.DependencyInjection;
+using Xtate.Logging.Serilog.DependencyInjection;
 
 namespace Xtate.Test;
 
-public class UnitTestModule : Module<IocDebugModule, SerilogLoggerModule>
+public class UnitTestModule : Module<SerilogLoggingModule, LogToConsoleModule>
 {
 	protected override void AddServices()
 	{
-		var graylogSinkOptions = new GraylogSinkOptions { HostnameOrAddress = "log", Facility = "UnitTest" };
+		_ = new GraylogSinkOptions { HostnameOrAddress = "log", Facility = "UnitTest" };
 
-		Services.Configure<SerilogLoggerOptions>(options => options.MinimumLevel.Verbose().WriteTo.Graylog(graylogSinkOptions));
+		//Services.Configure<SerilogLoggerOptions>(options => options.MinimumLevel.Verbose().WriteTo.Graylog(graylogSinkOptions));
 	}
 }
 
 [TestClass]
 public class UnitTest1
 {
-    [TestMethod]
-    public void TestServiceCollection()
-    {
-        // Arrange
-        var serviceCollection = new ServiceCollection();
+	[TestMethod]
+	public void TestServiceCollection()
+	{
+		// Arrange
+		var serviceCollection = new ServiceCollection();
 
-        // Act
-        serviceCollection.AddModule<XtateModule>();
-        serviceCollection.AddModule<IocDebugModule>();
-        serviceCollection.AddModule<ConsoleTraceListenerModule>();
-        serviceCollection.BuildProvider();
+		// Act
+		serviceCollection.AddModule<XtateModule>();
+
+		//serviceCollection.AddModule<IocDebugModule>();
+		//serviceCollection.AddModule<ConsoleTraceListenerModule>();
+		serviceCollection.BuildProvider();
 
 		// Assert
 		// Add assertions if necessary
 	}
 
 	[TestMethod]
-    public async Task TestInterStateMachineCommunication()
-    {
-        // Arrange
-        const string scxml1 =
-            """
-            <scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
-                     <state id='state1'>
-                         <onentry>
-                             <send event='event1' target='#_scxml_Session2'/>
-                         </onentry>
-                         <transition event='event2' target='state2'/>
-                     </state>
-                     <final id='state2'>
-                         <donedata><content>FIN1</content></donedata>
-                     </final>
-            </scxml>
-            """;
+	public async Task TestInterStateMachineCommunication()
+	{
+		// Arrange
+		const string scxml1 =
+			"""
+			<scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
+			         <state id='state1'>
+			             <onentry>
+			                 <send event='event1' target='#_scxml_Session2'/>
+			             </onentry>
+			             <transition event='event2' target='state2'/>
+			         </state>
+			         <final id='state2'>
+			             <donedata><content>FIN1</content></donedata>
+			         </final>
+			</scxml>
+			""";
 
-        const string scxml2 =
-            """
-            <scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
-                <state id='state1'>
-                    <transition event='event1' target='state2'/>
-                </state>
-                <final id='state2'>
-                    <onentry>
-                        <send event='event2' target='#_scxml_Session1'/>
-                    </onentry>
-                    <donedata><content>FIN2</content></donedata>
-                </final>
-            </scxml>
-            """;
+		const string scxml2 =
+			"""
+			<scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
+			    <state id='state1'>
+			        <transition event='event1' target='state2'/>
+			    </state>
+			    <final id='state2'>
+			        <onentry>
+			            <send event='event2' target='#_scxml_Session1'/>
+			        </onentry>
+			        <donedata><content>FIN2</content></donedata>
+			    </final>
+			</scxml>
+			""";
 
-		await using var xtateApplication = XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Build();
+		await using var xtateApplication = await XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Start();
 
-        // Act
-        var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2").AsTask();
-        var sm1Task = xtateApplication.ExecuteStateMachine(scxml1, sessionId: "Session1").AsTask();
-        var results = await Task.WhenAll(sm1Task, sm2Task);
+		// Act
+		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2").AsTask();
+		var sm1Task = xtateApplication.ExecuteStateMachine(scxml1, sessionId: "Session1").AsTask();
+		var results = await Task.WhenAll(sm1Task, sm2Task);
 
-        // Assert
-        Assert.AreEqual(expected: "FIN1", results[0]);
-        Assert.AreEqual(expected: "FIN2", results[1]);
-    }
+		// Assert
+		Assert.AreEqual(expected: "FIN1", results[0]);
+		Assert.AreEqual(expected: "FIN2", results[1]);
+	}
 
 	[TestMethod]
 	public async Task DestroyTest()
@@ -123,23 +124,18 @@ public class UnitTest1
 			        <transition event='event1' target='state2'/>
 			    </state>
 			    <final id='state2'>
-			        <onentry>
-			            <send event='event2' target='#_scxml_Session1'/>
-			        </onentry>
 			        <donedata><content>FIN2</content></donedata>
 			    </final>
 			</scxml>
 			""";
 
-		await using var xtateApplication = XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Build();
+		await using var xtateApplication = await XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Start();
 
 		// Act
 		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2").AsTask();
 		await xtateApplication.StartStateMachine(scxml1, sessionId: "Session1");
 
 		await xtateApplication.DestroyStateMachine("Session1");
-
-		await sm2Task;
 
 		// Assert
 		Assert.AreEqual(expected: "FIN2", await sm2Task);
