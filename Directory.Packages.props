@@ -6,19 +6,18 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.6.0" />
-		<PackageVersion Include="Microsoft.CodeAnalysis" Version="5.6.0" />
-		<PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="[2.3.11,3)" />
-		<PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel" Version="2.3.11" />
-		<PackageVersion Include="Microsoft.CSharp" Version="4.7.0" />
-		<PackageVersion Include="Serilog.Sinks.Seq" Version="9.1.0" />
-		<PackageVersion Include="HtmlAgilityPack" Version="1.12.4" />
-		<PackageVersion Include="MimeKitLite" Version="4.17.0" />
-		<PackageVersion Include="CefSharp.WinForms" Version="149.0.60" />
-		<PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
-		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
-		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
-		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeRefactoring.Testing" Version="1.1.4" />
+		<PackageVersion Include="Xtate.IoC" Version="0.*" />
+		<PackageVersion Include="Xtate.Core" Version="0.*" />
+		<PackageVersion Include="Xtate.DataModel.EcmaScript" Version="0.*" />
+		<PackageVersion Include="Xtate.Logger.Serilog" Version="0.*" />
+		<PackageVersion Include="Xtate.IoProcessor.Http" Version="0.*" />
+		<PackageVersion Include="Xtate.Service.HttpClient" Version="0.*" />
+		<PackageVersion Include="Xtate.Service.SmtpClient" Version="0.*" />
+
+		<PackageVersion Include="System.Threading.Channels" Version="10.0.0" />
+		<PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel.Core" Version="2.3.6" />
+		<PackageVersion Include="Serilog.Sinks.Graylog" Version="3.1.1" />
 	</ItemGroup>
 
 </Project>
+
