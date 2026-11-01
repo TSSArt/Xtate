@@ -266,10 +266,10 @@ public abstract class ImplementationEntry
 
 			if (valueTask.IsCompleted)
 			{
-				context.Instance = valueTask.Result;
+				var instance = context.Instance = valueTask.Result;
 				CallEvent(actions, eventType | ActionsEventType.Exit, ref context);
 
-				return valueTask;
+				return new ValueTask<T?>(instance);
 			}
 
 			container = new DataActionsContext<T, TArg>.Container { Context = context };
@@ -411,6 +411,8 @@ public abstract class ImplementationEntry
 	/// <returns>The service or null if not found.</returns>
 	private T? GetServiceSyncNoActions<T, TArg>(TArg argument)
 	{
+		ObjectDisposedException.ThrowIf(_serviceProvider.DisposeToken.IsCancellationRequested, _serviceProvider);
+
 		var instance = ExecuteFactorySync<T, TArg>(argument);
 
 		if (instance is null)
