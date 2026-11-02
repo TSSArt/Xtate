@@ -62,8 +62,7 @@ public class XtateApplicationBuilder
 
 		var xtateApplicationOptions = GetXtateApplicationOptions(serviceProvider);
 
-		var extraServicesRequired = xtateApplicationOptions.EnableIocDebug ||
-									xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None;
+		var extraServicesRequired = xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None;
 
 		if (!extraServicesRequired)
 		{
@@ -76,11 +75,6 @@ public class XtateApplicationBuilder
 
 			var extraServiceProvider = serviceScopeFactory.CreateScope(services =>
 																	   {
-																		   if (xtateApplicationOptions.EnableIocDebug)
-																		   {
-																			   //services.AddModule<IocDebugModule>();
-																		   }
-
 																		   if (xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None)
 																		   {
 																			   services.AddModule<PersistenceModule>();

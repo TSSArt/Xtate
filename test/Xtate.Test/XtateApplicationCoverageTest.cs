@@ -34,13 +34,13 @@ namespace Xtate.Test;
 public class XtateApplicationCoverageTest
 {
 	[TestMethod]
-	public async Task BuilderAddsServicesAppliesOptionsStartsExtraScopeAndCreatesFluentBuilder()
+	public async Task BuilderAddsServicesAppliesOptionsAndCreatesFluentBuilder()
 	{
 		var servicesAdded = false;
 		var builder = XtateApplication.CreateBuilder();
 
 		Assert.AreSame(builder, builder.AddServices(_ => servicesAdded = true));
-		Assert.AreSame(builder, builder.Configure<XtateApplicationOptions>(options => options.EnableIocDebug = true));
+		Assert.AreSame(builder, builder.Configure<XtateApplicationOptions>(options => options.PersistenceLevel = PersistenceLevel.None));
 		await using var application = await builder.Start();
 
 		Assert.IsTrue(servicesAdded);
