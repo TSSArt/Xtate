@@ -11,7 +11,7 @@
 		<PackageVersion Include="Xtate.DataModel.EcmaScript" Version="0.*" />
 		<PackageVersion Include="Xtate.Logging.Serilog" Version="0.*" />
 
-		<PackageVersion Include="System.Threading.Channels" Version="10.0.11" />
+		<PackageVersion Include="System.Threading.Channels" Version="11.0.0" />
 		<PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel.Core" Version="2.3.6" />
 		<PackageVersion Include="Serilog.Sinks.Graylog" Version="3.1.1" />
 	</ItemGroup>
