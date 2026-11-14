@@ -15,6 +15,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System;
+using System.Threading;
+using Xtate.Interpreter;
 using Xtate.Persistence;
 
 namespace Xtate;
@@ -22,4 +25,12 @@ namespace Xtate;
 public class XtateApplicationOptions
 {
 	public PersistenceLevel PersistenceLevel { get; set; } = PersistenceLevel.None;
+
+	public UnhandledErrorBehaviour UnhandledErrorBehaviour { get; set; } = UnhandledErrorBehaviour.DestroyStateMachine;
+
+	public TimeSpan DestroyOnIdleTimeout { get; set; } = Timeout.InfiniteTimeSpan;
+
+	public bool XIncludeAllowed { get; set; } = false;
+
+	public int XIncludeMaxNestingLevel { get; set; } = 16;
 }

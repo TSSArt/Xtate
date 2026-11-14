@@ -17,11 +17,14 @@
 
 using System;
 using System.Threading.Tasks;
+using Xtate.Interpreter;
 using Xtate.IoC;
 using Xtate.IoC.Options;
 using Xtate.IoC.Options.DependencyInjection;
 using Xtate.Persistence;
 using Xtate.Persistence.DependencyInjection;
+using Xtate.Scxml;
+using Xtate.StateMachineHost;
 using IServiceProvider = Xtate.IoC.IServiceProvider;
 
 namespace Xtate;
@@ -33,6 +36,11 @@ public class XtateApplicationBuilder
 	public XtateApplicationBuilder()
 	{
 		_services.AddModule<XtateModule>();
+		_services.AddSharedImplementation<XtateApplicationOptionsProvider>(SharedWithin.Container)
+				 .For<IDestroyOnIdleTimeout>()
+				 .For<IUnhandledErrorBehaviour>()
+				 .For<IPersistenceOptions>()
+				 .For<IXIncludeOptions>(); ;
 	}
 
 	public XtateApplicationBuilder AddServices(Action<IServiceCollection> addServices)

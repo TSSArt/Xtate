@@ -19,10 +19,11 @@ using Xtate.DataModel.EcmaScript.DependencyInjection;
 using Xtate.IoC;
 using Xtate.StateMachineFluentBuilder.DependencyInjection;
 using Xtate.StateMachineHost.DependencyInjection;
+using Xtate.StateMachineOptions.DependencyInjection;
 
 namespace Xtate;
 
-public class XtateModule : Module<StateMachineProcessorModule, EcmaScriptDataModelHandlerModule, StateMachineFluentBuilderModule>
+public class XtateModule : Module<StateMachineProcessorModule, EcmaScriptDataModelHandlerModule, StateMachineFluentBuilderModule, StateMachineOptionsModule>
 {
 	protected override void AddServices()
 	{
