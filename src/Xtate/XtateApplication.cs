@@ -21,6 +21,7 @@ using JetBrains.Annotations;
 using Xtate.Class;
 using Xtate.DataTypes;
 using Xtate.IoC;
+using Xtate.Logging;
 using Xtate.Persistence;
 using Xtate.StateMachine;
 using Xtate.StateMachineHost;
@@ -90,6 +91,9 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 	public static ValueTask<XtateApplication> Start() => CreateBuilder().Start();
 
 	public static XtateApplicationBuilder CreateBuilder() => new();
+
+	/// <summary>Logger that writes through the logging configured for this application.</summary>
+	public ValueTask<ILogger<TSource>> GetLogger<TSource>() => serviceProvider.GetRequiredService<ILogger<TSource>>();
 
 	public StateMachineFluentBuilder.StateMachineFluentBuilder CreateStateMachineBuilder() => serviceProvider.GetRequiredServiceSync<StateMachineFluentBuilder.StateMachineFluentBuilder>();
 
