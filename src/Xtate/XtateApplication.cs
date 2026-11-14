@@ -21,6 +21,7 @@ using JetBrains.Annotations;
 using Xtate.Class;
 using Xtate.DataTypes;
 using Xtate.IoC;
+using Xtate.Persistence;
 using Xtate.StateMachine;
 using Xtate.StateMachineHost;
 using Xtate.StateMachineHost.Services;
@@ -73,6 +74,8 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 	}
 
 	public ValueTask Stop() => _asyncHostInit.Value.Stop();
+
+	public ValueTask Suspend() => (_asyncHostInit.Value as IPersistedStateMachineHost)?.Suspend() ?? throw new InvalidOperationException("Suspend is not supported by the current state machine host.");
 
 	protected virtual void Dispose(bool disposing)
 	{
