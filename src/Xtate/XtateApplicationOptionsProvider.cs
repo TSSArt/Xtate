@@ -26,9 +26,15 @@ using Xtate.StateMachineHost;
 namespace Xtate;
 
 [InstantiatedByIoC]
-public class XtateApplicationOptionsProvider(IOptions<XtateApplicationOptions> options) : IDestroyOnIdleTimeout, IUnhandledErrorBehaviour, IPersistenceOptions, IXIncludeOptions
+public class XtateApplicationOptionsProvider(IOptions<XtateApplicationOptions> options) : IDestroyOnIdleTimeout, IUnhandledErrorBehaviour, IPersistenceOptions, IXIncludeOptions, IFileStorageOptions
 {
 	private readonly XtateApplicationOptions _options = options.Value;
+
+#region Interface IFileStorageOptions
+
+	string IFileStorageOptions.Directory => _options.PersistenceDirectory ?? throw new InvalidOperationException("PersistenceDirectory is not set.");
+
+#endregion
 
 #region Interface IDestroyOnIdleTimeout
 

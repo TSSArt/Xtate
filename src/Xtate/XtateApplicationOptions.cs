@@ -33,4 +33,11 @@ public class XtateApplicationOptions
 	public bool XIncludeAllowed { get; set; } = false;
 
 	public int XIncludeMaxNestingLevel { get; set; } = 16;
+
+	/// <summary>
+	///     Directory with the persistence files and folders, used when <see cref="PersistenceLevel" /> is not
+	///     <see cref="Persistence.PersistenceLevel.None" />. A relative path is relative to the application base directory.
+	///     When empty, state is persisted in memory and does not survive the process.
+	/// </summary>
+	public string? PersistenceDirectory { get; set; }
 }

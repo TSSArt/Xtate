@@ -23,6 +23,7 @@ using Xtate.IoC.Options;
 using Xtate.IoC.Options.DependencyInjection;
 using Xtate.Persistence;
 using Xtate.Persistence.DependencyInjection;
+using Xtate.Persistence.Services;
 using Xtate.Scxml;
 using Xtate.StateMachineHost;
 using IServiceProvider = Xtate.IoC.IServiceProvider;
@@ -40,7 +41,8 @@ public class XtateApplicationBuilder
 				 .For<IDestroyOnIdleTimeout>()
 				 .For<IUnhandledErrorBehaviour>()
 				 .For<IPersistenceOptions>()
-				 .For<IXIncludeOptions>(); ;
+				 .For<IXIncludeOptions>()
+				 .For<IFileStorageOptions>();
 	}
 
 	public XtateApplicationBuilder AddServices(Action<IServiceCollection> addServices)
@@ -86,6 +88,11 @@ public class XtateApplicationBuilder
 																		   if (xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None)
 																		   {
 																			   services.AddModule<PersistenceModule>();
+
+																			   if (xtateApplicationOptions.PersistenceDirectory is not null)
+																			   {
+																				   services.AddImplementation<FileStorageProvider>().For<IStorageProvider>();
+																			   }
 																		   }
 																	   })
 														  .ServiceProvider;
