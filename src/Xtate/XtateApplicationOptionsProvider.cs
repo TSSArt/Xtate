@@ -30,15 +30,15 @@ public class XtateApplicationOptionsProvider(IOptions<XtateApplicationOptions> o
 {
 	private readonly XtateApplicationOptions _options = options.Value;
 
-#region Interface IFileStorageOptions
-
-	string IFileStorageOptions.Directory => _options.PersistenceDirectory ?? throw new InvalidOperationException("PersistenceDirectory is not set.");
-
-#endregion
-
 #region Interface IDestroyOnIdleTimeout
 
 	TimeSpan IDestroyOnIdleTimeout.IdleTimeout => _options.DestroyOnIdleTimeout;
+
+#endregion
+
+#region Interface IFileStorageOptions
+
+	string IFileStorageOptions.Directory => _options.PersistenceDirectory ?? throw new InvalidOperationException("PersistenceDirectory is not set.");
 
 #endregion
 
