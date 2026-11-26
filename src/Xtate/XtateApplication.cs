@@ -97,72 +97,82 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 
 	public StateMachineFluentBuilder.StateMachineFluentBuilder CreateStateMachineBuilder() => serviceProvider.GetRequiredServiceSync<StateMachineFluentBuilder.StateMachineFluentBuilder>();
 
+	/// <summary>
+	///     How a machine the host starts or executes runs. Untrusted (the default) it may only run I/O-bound tasks; trusted
+	///     (<c>trusted: true</c>) it keeps the permissions of the host, so it may start other machines (<c>&lt;start&gt;</c>).
+	/// </summary>
+	private static SecurityContextType GetSecurityContextType(bool trusted) => trusted ? SecurityContextType.NewTrustedStateMachine : SecurityContextType.NewStateMachine;
+
 	private ValueTask<IStateMachineScopeManager> GetStateMachineScopeManager() => serviceProvider.GetRequiredService<IStateMachineScopeManager>();
 
 	public async ValueTask<DataModelValue> ExecuteStateMachine(IStateMachine stateMachine,
 															   DataModelValue arguments = default,
 															   SessionId? sessionId = null,
-															   Uri? location = null)
+															   Uri? location = null,
+															   bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Execute(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
 	public async ValueTask<StateMachineResult> StartStateMachine(IStateMachine stateMachine,
 																 DataModelValue arguments = default,
 																 SessionId? sessionId = null,
-																 Uri? location = null)
+																 Uri? location = null,
+																 bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Start(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
-	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
+	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Execute(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
-	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null)
+	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Start(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
 	public async ValueTask<DataModelValue> ExecuteStateMachine(string scxml,
 															   DataModelValue arguments = default,
 															   SessionId? sessionId = null,
-															   Uri? location = null)
+															   Uri? location = null,
+															   bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Execute(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Execute(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
 	public async ValueTask<StateMachineResult> StartStateMachine(string scxml,
 																 DataModelValue arguments = default,
 																 SessionId? sessionId = null,
-																 Uri? location = null)
+																 Uri? location = null,
+																 bool trusted = false)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
 		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
 
-		return await stateMachineScopeManager.Start(stateMachineClass, SecurityContextType.NewStateMachine).ConfigureAwait(false);
+		return await stateMachineScopeManager.Start(stateMachineClass, GetSecurityContextType(trusted)).ConfigureAwait(false);
 	}
 
 	public async ValueTask DestroyStateMachine(SessionId sessionId)
