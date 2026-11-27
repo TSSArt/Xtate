@@ -23,6 +23,7 @@ using Xtate.Class;
 using Xtate.DataTypes;
 using Xtate.IoC;
 using Xtate.Persistence;
+using Xtate.Security;
 using Xtate.StateMachine;
 using Xtate.StateMachineHost;
 using Xtate.StateMachineHost.Services;
@@ -73,9 +74,9 @@ public class XtateApplicationCoverageTest
 	public async Task ApplicationForwardsRuntimeAndLocationRequestsToScopeManager()
 	{
 		var manager = new Mock<IStateMachineScopeManager>();
-		manager.Setup(item => item.Execute(It.IsAny<StateMachineClass>(), SecurityContextType.NewStateMachine))
+		manager.Setup(item => item.Execute(It.IsAny<StateMachineClass>(), SecurityContext.Restricted))
 			   .ReturnsAsync(new DataModelValue("executed"));
-		manager.Setup(item => item.Start(It.IsAny<StateMachineClass>(), SecurityContextType.NewStateMachine))
+		manager.Setup(item => item.Start(It.IsAny<StateMachineClass>(), SecurityContext.Restricted))
 			   .ReturnsAsync(new StateMachineResult(Task.FromResult(new DataModelValue("started"))));
 		manager.Setup(item => item.Destroy(It.IsAny<SessionId>())).Returns(default(ValueTask));
 		var fluentBuilder = new FluentStateMachineBuilder
@@ -101,10 +102,10 @@ public class XtateApplicationCoverageTest
 		Assert.AreSame(fluentBuilder, application.CreateStateMachineBuilder());
 		await application.DestroyStateMachine(sessionId);
 
-		manager.Verify(item => item.Execute(It.Is<RuntimeStateMachine>(machine => machine.SessionId == sessionId), SecurityContextType.NewStateMachine), Times.Once);
-		manager.Verify(item => item.Start(It.Is<RuntimeStateMachine>(machine => machine.SessionId == sessionId), SecurityContextType.NewStateMachine), Times.Once);
-		manager.Verify(item => item.Execute(It.Is<LocationStateMachine>(machine => machine.SessionId == sessionId), SecurityContextType.NewStateMachine), Times.Once);
-		manager.Verify(item => item.Start(It.Is<LocationStateMachine>(machine => machine.SessionId == sessionId), SecurityContextType.NewStateMachine), Times.Once);
+		manager.Verify(item => item.Execute(It.Is<RuntimeStateMachine>(machine => machine.SessionId == sessionId), SecurityContext.Restricted), Times.Once);
+		manager.Verify(item => item.Start(It.Is<RuntimeStateMachine>(machine => machine.SessionId == sessionId), SecurityContext.Restricted), Times.Once);
+		manager.Verify(item => item.Execute(It.Is<LocationStateMachine>(machine => machine.SessionId == sessionId), SecurityContext.Restricted), Times.Once);
+		manager.Verify(item => item.Start(It.Is<LocationStateMachine>(machine => machine.SessionId == sessionId), SecurityContext.Restricted), Times.Once);
 		manager.Verify(item => item.Destroy(sessionId), Times.Once);
 	}
 

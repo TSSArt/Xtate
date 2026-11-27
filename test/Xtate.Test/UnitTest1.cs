@@ -23,6 +23,7 @@ using Serilog.Sinks.Graylog;
 using Xtate.IoC;
 using Xtate.Logging.DependencyInjection;
 using Xtate.Logging.Serilog.DependencyInjection;
+using Xtate.Security;
 
 namespace Xtate.Test;
 
@@ -39,6 +40,9 @@ public class UnitTestModule : Module<SerilogLoggingModule, LogToConsoleModule>
 [TestClass]
 public class UnitTest1
 {
+	/// <summary>Restricted, plus sending to a session that is not the parent: the machines of these tests talk to each other by session id.</summary>
+	private static readonly SecurityContext Peers = SecurityContext.Create(SecurityPermissions.RunIoBoundTasks | SecurityPermissions.SendEventsToSessions);
+
 	[TestMethod]
 	public void TestServiceCollection()
 	{
@@ -93,13 +97,54 @@ public class UnitTest1
 		await using var xtateApplication = await XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Start();
 
 		// Act
-		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2").AsTask();
-		var sm1Task = xtateApplication.ExecuteStateMachine(scxml1, sessionId: "Session1").AsTask();
+		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2", securityContext: Peers).AsTask();
+		var sm1Task = xtateApplication.ExecuteStateMachine(scxml1, sessionId: "Session1", securityContext: Peers).AsTask();
 		var results = await Task.WhenAll(sm1Task, sm2Task);
 
 		// Assert
 		Assert.AreEqual(expected: "FIN1", results[0]);
 		Assert.AreEqual(expected: "FIN2", results[1]);
+	}
+
+	/// <summary>A machine started with the default of the application is restricted: its event to another session is not sent and it gets error.communication.</summary>
+	[TestMethod]
+	public async Task RestrictedByDefault_MayNotSendToAnotherSession()
+	{
+		const string sender =
+			"""
+			<scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
+			         <state id='state1'>
+			             <onentry>
+			                 <send event='event1' target='#_scxml_Victim'/>
+			                 <raise event='sent'/>
+			             </onentry>
+			             <transition event='error.communication' target='refused'/>
+			             <transition event='sent' target='delivered'/>
+			         </state>
+			         <final id='refused'><donedata><content>refused</content></donedata></final>
+			         <final id='delivered'><donedata><content>delivered</content></donedata></final>
+			</scxml>
+			""";
+
+		const string victim =
+			"""
+			<scxml xmlns='http://www.w3.org/2005/07/scxml' version='1.0'>
+			    <state id='waiting'>
+			        <transition event='event1' target='got'/>
+			        <transition event='stop' target='untouched'/>
+			    </state>
+			    <final id='got'><donedata><content>got</content></donedata></final>
+			    <final id='untouched'><donedata><content>untouched</content></donedata></final>
+			</scxml>
+			""";
+
+		await using var xtateApplication = await XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Start();
+
+		var victimTask = xtateApplication.ExecuteStateMachine(victim, sessionId: "Victim").AsTask();
+
+		Assert.AreEqual(expected: "refused", await xtateApplication.ExecuteStateMachine(sender, sessionId: "Sender"));
+		Assert.AreEqual(expected: "delivered", await xtateApplication.ExecuteStateMachine(sender, sessionId: "Sender2", securityContext: Peers));
+		Assert.AreEqual(expected: "got", await victimTask, "only the event of the machine with the permission arrived");
 	}
 
 	[TestMethod]
@@ -132,8 +177,8 @@ public class UnitTest1
 		await using var xtateApplication = await XtateApplication.CreateBuilder().AddModule<UnitTestModule>().Start();
 
 		// Act
-		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2").AsTask();
-		await xtateApplication.StartStateMachine(scxml1, sessionId: "Session1");
+		var sm2Task = xtateApplication.ExecuteStateMachine(scxml2, sessionId: "Session2", securityContext: Peers).AsTask();
+		await xtateApplication.StartStateMachine(scxml1, sessionId: "Session1", securityContext: Peers);
 
 		await xtateApplication.DestroyStateMachine("Session1");
 

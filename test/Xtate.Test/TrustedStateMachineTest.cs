@@ -24,10 +24,11 @@ using Xtate.Actions.System;
 using Xtate.DataModel;
 using Xtate.StateMachine;
 using Xtate.IoC;
+using Xtate.Security;
 
 namespace Xtate.Test;
 
-/// <summary>A machine the host starts as trusted may start other machines (<c>&lt;start&gt;</c>); one started untrusted, the default, may not.</summary>
+/// <summary>A machine the host starts as trusted may start other machines (<c>&lt;start&gt;</c>); one started restricted, the default, may not. The child is loaded from a file and reports to the session that started it, so it is started with those permissions (and the I/O-bound threads the file loader works on).</summary>
 [TestClass]
 public class TrustedStateMachineTest
 {
@@ -54,7 +55,7 @@ public class TrustedStateMachineTest
 		_parent = """
 				  <scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sys="http://xtate.net/scxml/system" version="1.0" datamodel="null" initial="starting">
 				    <state id="starting">
-				      <onentry><sys:start url="child.scxml" /></onentry>
+				      <onentry><sys:start url="child.scxml" permissions="RunIoBoundTasks LoadExternalResources SendEventsToSessions" /></onentry>
 				      <transition event="child.up" target="started" />
 				      <transition event="error.execution" target="denied" />
 				    </state>
@@ -83,7 +84,7 @@ public class TrustedStateMachineTest
 	{
 		await using var application = await CreateBuilder().Start();
 
-		var result = await application.ExecuteStateMachine(_parent, sessionId: SessionId.FromString("parent"), location: ParentLocation, trusted: true);
+		var result = await application.ExecuteStateMachine(_parent, sessionId: SessionId.FromString("parent"), location: ParentLocation, securityContext: SecurityContext.FullAccess);
 
 		Assert.AreEqual(expected: "started", result.AsStringOrDefault());
 	}
@@ -105,7 +106,7 @@ public class TrustedStateMachineTest
 
 		await using var application = await CreateBuilder().Start();
 
-		var result = await application.StartStateMachine(ParentLocation, sessionId: SessionId.FromString("parent"), trusted: true);
+		var result = await application.StartStateMachine(ParentLocation, sessionId: SessionId.FromString("parent"), securityContext: SecurityContext.FullAccess);
 
 		Assert.AreEqual(expected: "started", (await result.GetResult()).AsStringOrDefault());
 	}
