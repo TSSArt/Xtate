@@ -104,16 +104,19 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 	// SecurityContext.Restricted: the machine reaches nothing outside the process and no other state machine by itself.
 	// SecurityContext.Standard reaches outside the process; SecurityContext.FullAccess is a trusted machine, with the
 	// permissions of the host. SecurityContext.Create gives any other set.
+	// The hostData parameter: the host data of the machine (an object, IStateMachineHostData, _x.host). Every machine it
+	// invokes or starts inherits it, and the machine itself cannot change it.
 
 	public async ValueTask<DataModelValue> ExecuteStateMachine(IStateMachine stateMachine,
 															   DataModelValue arguments = default,
 															   SessionId? sessionId = null,
 															   Uri? location = null,
-															   SecurityContext? securityContext = null)
+															   SecurityContext? securityContext = null,
+														   DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Execute(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
@@ -122,29 +125,30 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 																 DataModelValue arguments = default,
 																 SessionId? sessionId = null,
 																 Uri? location = null,
-																 SecurityContext? securityContext = null)
+																 SecurityContext? securityContext = null,
+																 DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new RuntimeStateMachine(stateMachine) { SessionId = sessionId!, Location = location!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Start(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
 
-	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null)
+	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null, DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
+		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Execute(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
 
-	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null)
+	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null, DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments };
+		var stateMachineClass = new LocationStateMachine(location) { SessionId = sessionId!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Start(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
@@ -153,11 +157,12 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 															   DataModelValue arguments = default,
 															   SessionId? sessionId = null,
 															   Uri? location = null,
-															   SecurityContext? securityContext = null)
+															   SecurityContext? securityContext = null,
+														   DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Execute(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
@@ -166,11 +171,12 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 																 DataModelValue arguments = default,
 																 SessionId? sessionId = null,
 																 Uri? location = null,
-																 SecurityContext? securityContext = null)
+																 SecurityContext? securityContext = null,
+																 DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
-		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments };
+		var stateMachineClass = new ScxmlStringStateMachine(scxml) { SessionId = sessionId!, Location = location!, Arguments = arguments, HostData = hostData };
 
 		return await stateMachineScopeManager.Start(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
