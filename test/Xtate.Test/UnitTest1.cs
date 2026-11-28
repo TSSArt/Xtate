@@ -40,7 +40,10 @@ public class UnitTestModule : Module<SerilogLoggingModule, LogToConsoleModule>
 [TestClass]
 public class UnitTest1
 {
-	/// <summary>Restricted, plus sending to a session that is not the parent: the machines of these tests talk to each other by session id.</summary>
+	/// <summary>
+	///     Restricted, plus sending to a session that is not the parent: the machines of these tests talk to each other
+	///     by session id.
+	/// </summary>
 	private static readonly SecurityContext Peers = SecurityContext.Create(SecurityPermissions.RunIoBoundTasks | SecurityPermissions.SendEventsToSessions);
 
 	[TestMethod]
@@ -106,7 +109,10 @@ public class UnitTest1
 		Assert.AreEqual(expected: "FIN2", results[1]);
 	}
 
-	/// <summary>A machine started with the default of the application is restricted: its event to another session is not sent and it gets error.communication.</summary>
+	/// <summary>
+	///     A machine started with the default of the application is restricted: its event to another session is not sent
+	///     and it gets error.communication.
+	/// </summary>
 	[TestMethod]
 	public async Task RestrictedByDefault_MayNotSendToAnotherSession()
 	{
@@ -144,7 +150,7 @@ public class UnitTest1
 
 		Assert.AreEqual(expected: "refused", await xtateApplication.ExecuteStateMachine(sender, sessionId: "Sender"));
 		Assert.AreEqual(expected: "delivered", await xtateApplication.ExecuteStateMachine(sender, sessionId: "Sender2", securityContext: Peers));
-		Assert.AreEqual(expected: "got", await victimTask, "only the event of the machine with the permission arrived");
+		Assert.AreEqual(expected: "got", await victimTask, message: "only the event of the machine with the permission arrived");
 	}
 
 	[TestMethod]

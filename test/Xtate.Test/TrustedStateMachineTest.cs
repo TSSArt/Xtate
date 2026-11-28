@@ -1,17 +1,17 @@
 ﻿// Copyright © 2019-2026 Sergii Artemenko
-//
+// 
 // This file is part of the Xtate project. <https://xtate.net/>
-//
+// 
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published
 // by the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
-//
+// 
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
-//
+// 
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -22,19 +22,25 @@ using System.Xml;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Xtate.Actions.System;
 using Xtate.DataModel;
-using Xtate.StateMachine;
 using Xtate.IoC;
 using Xtate.Security;
+using Xtate.StateMachine;
 
 namespace Xtate.Test;
 
-/// <summary>A machine the host starts as trusted may start other machines (<c>&lt;start&gt;</c>); one started restricted, the default, may not. The child is loaded from a file and reports to the session that started it, so it is started with those permissions (and the I/O-bound threads the file loader works on).</summary>
+/// <summary>
+///     A machine the host starts as trusted may start other machines (<c>&lt;start&gt;</c>); one started restricted,
+///     the default, may not. The child is loaded from a file and reports to the session that started it, so it is started
+///     with those permissions (and the I/O-bound threads the file loader works on).
+/// </summary>
 [TestClass]
 public class TrustedStateMachineTest
 {
 	private static string _directory = null!;
 
 	private static string _parent = null!;
+
+	private static Uri ParentLocation => new(Path.Combine(_directory, path2: "parent.scxml"));
 
 	[ClassInitialize]
 	public static void ClassInitialize(TestContext _)
@@ -44,13 +50,14 @@ public class TrustedStateMachineTest
 		Directory.CreateDirectory(_directory);
 
 		// The child tells the session that started it that it runs.
-		File.WriteAllText(Path.Combine(_directory, "child.scxml"), """
-																			 <scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="null" initial="done">
-																			   <final id="done">
-																			     <onentry><send event="child.up" target="#_scxml_parent" /></onentry>
-																			   </final>
-																			 </scxml>
-																			 """);
+		File.WriteAllText(
+			Path.Combine(_directory, path2: "child.scxml"), contents: """
+																	  <scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="null" initial="done">
+																	    <final id="done">
+																	      <onentry><send event="child.up" target="#_scxml_parent" /></onentry>
+																	    </final>
+																	  </scxml>
+																	  """);
 
 		_parent = """
 				  <scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sys="http://xtate.net/scxml/system" version="1.0" datamodel="null" initial="starting">
@@ -76,8 +83,6 @@ public class TrustedStateMachineTest
 										 services.AddImplementationSync<StartAction.Provider>().For<IActionProvider>();
 										 services.AddTypeSync<StartAction, XmlReader>();
 									 });
-
-	private static Uri ParentLocation => new(Path.Combine(_directory, "parent.scxml"));
 
 	[TestMethod]
 	public async Task Trusted_MayStartAnotherMachine()

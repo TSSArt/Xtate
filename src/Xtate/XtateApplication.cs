@@ -112,7 +112,7 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 															   SessionId? sessionId = null,
 															   Uri? location = null,
 															   SecurityContext? securityContext = null,
-														   DataModelValue hostData = default)
+															   DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
@@ -135,7 +135,11 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 		return await stateMachineScopeManager.Start(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
 
-	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null, DataModelValue hostData = default)
+	public async ValueTask<DataModelValue> ExecuteStateMachine(Uri location,
+															   DataModelValue arguments = default,
+															   SessionId? sessionId = null,
+															   SecurityContext? securityContext = null,
+															   DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
@@ -144,7 +148,11 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 		return await stateMachineScopeManager.Execute(stateMachineClass, securityContext ?? SecurityContext.Restricted).ConfigureAwait(false);
 	}
 
-	public async ValueTask<StateMachineResult> StartStateMachine(Uri location, DataModelValue arguments = default, SessionId? sessionId = null, SecurityContext? securityContext = null, DataModelValue hostData = default)
+	public async ValueTask<StateMachineResult> StartStateMachine(Uri location,
+																 DataModelValue arguments = default,
+																 SessionId? sessionId = null,
+																 SecurityContext? securityContext = null,
+																 DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
@@ -158,7 +166,7 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 															   SessionId? sessionId = null,
 															   Uri? location = null,
 															   SecurityContext? securityContext = null,
-														   DataModelValue hostData = default)
+															   DataModelValue hostData = default)
 	{
 		var stateMachineScopeManager = await GetStateMachineScopeManager().ConfigureAwait(false);
 
