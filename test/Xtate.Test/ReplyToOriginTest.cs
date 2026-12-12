@@ -33,9 +33,6 @@ public class ReplyToOriginTest
 	private static readonly SecurityContext SessionsContext = SecurityContext.Create(SecurityPermissions.RunIoBoundTasks | SecurityPermissions.SendEventsToSessions);
 
 	[TestMethod]
-	[Ignore("ScxmlIoProcessor.GetTargetServiceId refuses the origin it gives itself: the origin of a session is " +
-			"'ioprocessor:///#_scxml_<id>' (CreateStateMachineTarget), but IsTargetSessionId only takes a target that starts " +
-			"with '#_scxml_', so the reply of the responder fails (invalid target format) and the requester never gets it.")]
 	public async Task Reply_ToTheOriginOfAnEvent_ReachesTheSender()
 	{
 		await using var application = await XtateApplication.CreateBuilder().Start();
