@@ -79,6 +79,19 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 
 	public ValueTask Suspend() => (_asyncHostInit.Value as IPersistedStateMachineHost)?.Suspend() ?? throw new InvalidOperationException("Suspend is not supported by the current state machine host.");
 
+	/// <summary>
+	///     Completes when the server that runs the program, such as IIS, asks it to stop. The program then ends
+	///     the application: with <see cref="Suspend" /> when the state machines are persisted and the next process resumes them,
+	///     otherwise with <see cref="Stop" />, which destroys them and their persisted state. In IIS it also completes when the
+	///     program itself stops the application. Without such a server it never completes.
+	/// </summary>
+	public async Task WaitForStopRequest()
+	{
+		var stopRequest = await serviceProvider.GetRequiredService<StopRequest>().ConfigureAwait(false);
+
+		await stopRequest.Wait().ConfigureAwait(false);
+	}
+
 	protected virtual void Dispose(bool disposing)
 	{
 		if (disposing)

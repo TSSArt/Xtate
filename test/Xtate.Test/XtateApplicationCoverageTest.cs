@@ -71,6 +71,33 @@ public class XtateApplicationCoverageTest
 	}
 
 	[TestMethod]
+	[DataRow(PersistenceLevel.None)]
+	[DataRow(PersistenceLevel.StableState)]
+	public async Task StopRequestOfAnIoProcessorHostReachesTheProgram(PersistenceLevel persistenceLevel)
+	{
+		StopRequest? stopRequest = null;
+		await using var application = await XtateApplication.CreateBuilder()
+															.AddServices(services => services.AddShared<IIoProcessorHost>(
+																			 SharedWithin.Container,
+																			 async sp =>
+																			 {
+																				 stopRequest = await sp.GetRequiredService<StopRequest>();
+
+																				 return Mock.Of<IIoProcessorHost>();
+																			 }))
+															.Configure<XtateApplicationOptions>(options => options.PersistenceLevel = persistenceLevel)
+															.Start();
+
+		var waiting = application.WaitForStopRequest();
+		Assert.IsFalse(waiting.IsCompleted);
+
+		stopRequest!.Raise();
+		await waiting;
+
+		await application.WaitForStopRequest();
+	}
+
+	[TestMethod]
 	public async Task ApplicationForwardsRuntimeAndLocationRequestsToScopeManager()
 	{
 		var manager = new Mock<IStateMachineScopeManager>();
