@@ -16,6 +16,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Xtate.Interpreter;
 using Xtate.IoC;
@@ -120,9 +121,12 @@ public class XtateApplicationBuilder
 	{
 		var logger = await serviceProvider.GetRequiredService<ILogger<XtateApplicationBuilder>>().ConfigureAwait(false);
 
+		// The directory as the file storage resolves it: against the directory of the application, not the current one.
+		var persistenceDirectory = options.PersistenceDirectory is { } directory ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, directory)) : null;
+
 		await logger.Write(Level.Info,
 						   ConfigurationEventId,
-						   $@"Xtate application is configured. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}], PersistenceDirectory: [{options.PersistenceDirectory:@persistenceDirectory}], UnhandledErrorBehaviour: [{options.UnhandledErrorBehaviour:@unhandledErrorBehaviour}], DestroyOnIdleTimeout: [{options.DestroyOnIdleTimeout:@destroyOnIdleTimeout}], XIncludeAllowed: [{options.XIncludeAllowed:@xIncludeAllowed}]").ConfigureAwait(false);
+						   $@"Xtate application is configured. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}], PersistenceDirectory: [{persistenceDirectory:@persistenceDirectory}], UnhandledErrorBehaviour: [{options.UnhandledErrorBehaviour:@unhandledErrorBehaviour}], DestroyOnIdleTimeout: [{options.DestroyOnIdleTimeout:@destroyOnIdleTimeout}], XIncludeAllowed: [{options.XIncludeAllowed:@xIncludeAllowed}]").ConfigureAwait(false);
 
 		if (options.PersistenceLevel != PersistenceLevel.None && options.PersistenceDirectory is null && !hasStorageProvider)
 		{
