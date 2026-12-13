@@ -124,23 +124,31 @@ public class XtateApplicationBuilder
 		// The directory as the file storage resolves it: against the directory of the application, not the current one.
 		var persistenceDirectory = options.PersistenceDirectory is { } directory ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, directory)) : null;
 
-		await logger.Write(Level.Info,
-						   ConfigurationEventId,
-						   $@"Xtate application is configured. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}], PersistenceDirectory: [{persistenceDirectory:@persistenceDirectory}], UnhandledErrorBehaviour: [{options.UnhandledErrorBehaviour:@unhandledErrorBehaviour}], DestroyOnIdleTimeout: [{options.DestroyOnIdleTimeout:@destroyOnIdleTimeout}], XIncludeAllowed: [{options.XIncludeAllowed:@xIncludeAllowed}]").ConfigureAwait(false);
+		await logger.Write(
+						Level.Info,
+						ConfigurationEventId,
+						$@"Xtate application is configured. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}], PersistenceDirectory: [{persistenceDirectory:@persistenceDirectory}], UnhandledErrorBehaviour: [{options.UnhandledErrorBehaviour:@unhandledErrorBehaviour}], DestroyOnIdleTimeout: [{options.DestroyOnIdleTimeout:@destroyOnIdleTimeout}], XIncludeAllowed: [{options.XIncludeAllowed:@xIncludeAllowed}]")
+					.ConfigureAwait(false);
 
 		if (options.PersistenceLevel != PersistenceLevel.None && options.PersistenceDirectory is null && !hasStorageProvider)
 		{
-			await logger.Write(Level.Warning, MemoryPersistenceEventId, $@"Persistence is on without PersistenceDirectory, so the state is kept in memory and does not survive the process. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}]").ConfigureAwait(false);
+			await logger.Write(
+							Level.Warning, MemoryPersistenceEventId,
+							$@"Persistence is on without PersistenceDirectory, so the state is kept in memory and does not survive the process. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}]")
+						.ConfigureAwait(false);
 		}
 
 		if (options.XIncludeAllowed)
 		{
-			await logger.Write(Level.Warning, XIncludeAllowedEventId, $@"XInclude is allowed: a document may include other documents. MaxNestingLevel: [{options.XIncludeMaxNestingLevel:@maxNestingLevel}]").ConfigureAwait(false);
+			await logger.Write(
+							Level.Warning, XIncludeAllowedEventId,
+							$@"XInclude is allowed: a document may include other documents. MaxNestingLevel: [{options.XIncludeMaxNestingLevel:@maxNestingLevel}]")
+						.ConfigureAwait(false);
 		}
 
 		if (options.UnhandledErrorBehaviour == UnhandledErrorBehaviour.IgnoreError)
 		{
-			await logger.Write(Level.Warning, IgnoreUnhandledErrorsEventId, $@"Unhandled errors are ignored: a state machine goes on after an error that no transition handles.").ConfigureAwait(false);
+			await logger.Write(Level.Warning, IgnoreUnhandledErrorsEventId, @"Unhandled errors are ignored: a state machine goes on after an error that no transition handles.").ConfigureAwait(false);
 		}
 	}
 

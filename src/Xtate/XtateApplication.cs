@@ -81,8 +81,10 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 
 	/// <summary>
 	///     Completes when the server that runs the program, such as IIS, asks it to stop. The program then ends
-	///     the application: with <see cref="Suspend" /> when the state machines are persisted and the next process resumes them,
-	///     otherwise with <see cref="Stop" />, which destroys them and their persisted state. In IIS it also completes when the
+	///     the application: with <see cref="Suspend" /> when the state machines are persisted and the next process resumes
+	///     them,
+	///     otherwise with <see cref="Stop" />, which destroys them and their persisted state. In IIS it also completes when
+	///     the
 	///     program itself stops the application. Without such a server it never completes.
 	/// </summary>
 	public async Task WaitForStopRequest()
