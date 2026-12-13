@@ -148,7 +148,8 @@ public class XtateApplicationBuilder
 
 		if (options.UnhandledErrorBehaviour == UnhandledErrorBehaviour.IgnoreError)
 		{
-			await logger.Write(Level.Warning, IgnoreUnhandledErrorsEventId, @"Unhandled errors are ignored: a state machine goes on after an error that no transition handles.").ConfigureAwait(false);
+			await logger.Write(Level.Warning, IgnoreUnhandledErrorsEventId, message: @"Unhandled errors are ignored: a state machine goes on after an error that no transition handles.")
+						.ConfigureAwait(false);
 		}
 	}
 
