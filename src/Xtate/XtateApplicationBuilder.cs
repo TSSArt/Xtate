@@ -21,6 +21,7 @@ using Xtate.Interpreter;
 using Xtate.IoC;
 using Xtate.IoC.Options;
 using Xtate.IoC.Options.DependencyInjection;
+using Xtate.Logging;
 using Xtate.Persistence;
 using Xtate.Persistence.DependencyInjection;
 using Xtate.Persistence.Services;
@@ -32,6 +33,14 @@ namespace Xtate;
 
 public class XtateApplicationBuilder
 {
+	private const int ConfigurationEventId = 30001;
+
+	private const int MemoryPersistenceEventId = 30002;
+
+	private const int XIncludeAllowedEventId = 30003;
+
+	private const int IgnoreUnhandledErrorsEventId = 30004;
+
 	private readonly ServiceCollection _services = [];
 
 	public XtateApplicationBuilder()
@@ -72,6 +81,8 @@ public class XtateApplicationBuilder
 
 		var xtateApplicationOptions = GetXtateApplicationOptions(serviceProvider);
 
+		await LogConfiguration(serviceProvider, xtateApplicationOptions, _services.IsRegistered<IStorageProvider>()).ConfigureAwait(false);
+
 		var extraServicesRequired = xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None;
 
 		if (!extraServicesRequired)
@@ -102,6 +113,30 @@ public class XtateApplicationBuilder
 		finally
 		{
 			await Disposer.DisposeAsync(serviceProvider).ConfigureAwait(false);
+		}
+	}
+
+	private static async ValueTask LogConfiguration(IServiceProvider serviceProvider, XtateApplicationOptions options, bool hasStorageProvider)
+	{
+		var logger = await serviceProvider.GetRequiredService<ILogger<XtateApplicationBuilder>>().ConfigureAwait(false);
+
+		await logger.Write(Level.Info,
+						   ConfigurationEventId,
+						   $@"Xtate application is configured. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}], PersistenceDirectory: [{options.PersistenceDirectory:@persistenceDirectory}], UnhandledErrorBehaviour: [{options.UnhandledErrorBehaviour:@unhandledErrorBehaviour}], DestroyOnIdleTimeout: [{options.DestroyOnIdleTimeout:@destroyOnIdleTimeout}], XIncludeAllowed: [{options.XIncludeAllowed:@xIncludeAllowed}]").ConfigureAwait(false);
+
+		if (options.PersistenceLevel != PersistenceLevel.None && options.PersistenceDirectory is null && !hasStorageProvider)
+		{
+			await logger.Write(Level.Warning, MemoryPersistenceEventId, $@"Persistence is on without PersistenceDirectory, so the state is kept in memory and does not survive the process. PersistenceLevel: [{options.PersistenceLevel:@persistenceLevel}]").ConfigureAwait(false);
+		}
+
+		if (options.XIncludeAllowed)
+		{
+			await logger.Write(Level.Warning, XIncludeAllowedEventId, $@"XInclude is allowed: a document may include other documents. MaxNestingLevel: [{options.XIncludeMaxNestingLevel:@maxNestingLevel}]").ConfigureAwait(false);
+		}
+
+		if (options.UnhandledErrorBehaviour == UnhandledErrorBehaviour.IgnoreError)
+		{
+			await logger.Write(Level.Warning, IgnoreUnhandledErrorsEventId, $@"Unhandled errors are ignored: a state machine goes on after an error that no transition handles.").ConfigureAwait(false);
 		}
 	}
 
