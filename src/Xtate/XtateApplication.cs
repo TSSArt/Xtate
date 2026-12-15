@@ -36,6 +36,14 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 {
 	private readonly AsyncInit<XtateApplication, IStateMachineHost> _asyncHostInit = new(app => app.StartHost());
 
+	/// <summary>The started host until it is stopped or suspended.</summary>
+	private IStateMachineHost? _runningHost;
+
+	/// <summary>
+	///     Whether the state machines are persisted, so that <see cref="Suspend" /> can leave them to the next process.
+	/// </summary>
+	public bool CanSuspend => _asyncHostInit.Value is IPersistedStateMachineHost;
+
 #region Interface IAsyncDisposable
 
 	public async ValueTask DisposeAsync()
@@ -72,12 +80,29 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 
 		await stateMachineHost.Start().ConfigureAwait(false);
 
+		_runningHost = stateMachineHost;
+
 		return stateMachineHost;
 	}
 
-	public ValueTask Stop() => _asyncHostInit.Value.Stop();
+	public async ValueTask Stop()
+	{
+		await _asyncHostInit.Value.Stop().ConfigureAwait(false);
 
-	public ValueTask Suspend() => (_asyncHostInit.Value as IPersistedStateMachineHost)?.Suspend() ?? throw new InvalidOperationException("Suspend is not supported by the current state machine host.");
+		_runningHost = null;
+	}
+
+	public async ValueTask Suspend()
+	{
+		if (_asyncHostInit.Value is not IPersistedStateMachineHost host)
+		{
+			throw new InvalidOperationException("Suspend is not supported by the current state machine host.");
+		}
+
+		await host.Suspend().ConfigureAwait(false);
+
+		_runningHost = null;
+	}
 
 	/// <summary>
 	///     Completes when the server that runs the program, such as IIS, asks it to stop. The program then ends
@@ -102,7 +127,24 @@ public class XtateApplication(IServiceProvider serviceProvider) : IAsyncInitiali
 		}
 	}
 
-	protected virtual ValueTask DisposeAsyncCore() => Disposer.DisposeAsync(serviceProvider);
+	protected virtual async ValueTask DisposeAsyncCore()
+	{
+		try
+		{
+			// Neither stopped nor suspended. The container closes the storages without waiting for the state machines, so persisted
+			// ones are suspended before it; the container ends the others.
+			if (_runningHost is IPersistedStateMachineHost host)
+			{
+				_runningHost = null;
+
+				await host.Suspend().ConfigureAwait(false);
+			}
+		}
+		finally
+		{
+			await Disposer.DisposeAsync(serviceProvider).ConfigureAwait(false);
+		}
+	}
 
 	public static ValueTask<XtateApplication> Start() => CreateBuilder().Start();
 
