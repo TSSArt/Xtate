@@ -19,7 +19,6 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Xtate.DataTypes;
 using Xtate.Persistence;
 using Xtate.StateMachine;
 using Xtate.StateMachineHost.Services;
@@ -50,7 +49,7 @@ public class DisposeKeepsPersistedStateTest
 			var first = await Start(directory);
 			var results = new StateMachineResult[MachineCount];
 
-			for (var i = 0; i < MachineCount; i ++)
+			for (var i = 0; i < MachineCount; i++)
 			{
 				results[i] = await first.StartStateMachine(Waiting, sessionId: SessionId.FromString("machine-" + i));
 			}
@@ -68,7 +67,7 @@ public class DisposeKeepsPersistedStateTest
 
 			await using var second = await Start(directory);
 
-			for (var i = 0; i < MachineCount; i ++)
+			for (var i = 0; i < MachineCount; i++)
 			{
 				// The session is taken: the state machine was resumed.
 				var sessionId = SessionId.FromString("machine-" + i);
