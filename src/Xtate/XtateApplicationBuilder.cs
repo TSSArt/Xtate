@@ -76,44 +76,44 @@ public class XtateApplicationBuilder
 		return this;
 	}
 
+	/// <summary>
+	///     Builds the application in one provider: the services the options require are registered next to the others, so
+	///     every service, also one shared within the container, sees them. The provider belongs to the application.
+	/// </summary>
 	public async ValueTask<XtateApplication> Start()
 	{
-		var serviceProvider = _services.BuildProvider();
+		var xtateApplicationOptions = await GetXtateApplicationOptions().ConfigureAwait(false);
 
-		var xtateApplicationOptions = GetXtateApplicationOptions(serviceProvider);
+		var services = new ServiceCollection();
 
-		await LogConfiguration(serviceProvider, xtateApplicationOptions, _services.IsRegistered<IStorageProvider>()).ConfigureAwait(false);
-
-		var extraServicesRequired = xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None;
-
-		if (!extraServicesRequired)
+		foreach (var serviceEntry in _services)
 		{
-			return await serviceProvider.GetRequiredService<XtateApplication>().ConfigureAwait(false);
+			services.Add(serviceEntry);
 		}
+
+		if (xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None)
+		{
+			services.AddModule<PersistenceModule>();
+
+			if (xtateApplicationOptions.PersistenceDirectory is not null)
+			{
+				services.AddImplementation<FileStorageProvider>().For<IStorageProvider>();
+			}
+		}
+
+		var serviceProvider = services.BuildProvider();
 
 		try
 		{
-			var serviceScopeFactory = serviceProvider.GetRequiredServiceSync<IServiceScopeFactory>();
+			await LogConfiguration(serviceProvider, xtateApplicationOptions, _services.IsRegistered<IStorageProvider>()).ConfigureAwait(false);
 
-			var extraServiceProvider = serviceScopeFactory.CreateScope(services =>
-																	   {
-																		   if (xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None)
-																		   {
-																			   services.AddModule<PersistenceModule>();
-
-																			   if (xtateApplicationOptions.PersistenceDirectory is not null)
-																			   {
-																				   services.AddImplementation<FileStorageProvider>().For<IStorageProvider>();
-																			   }
-																		   }
-																	   })
-														  .ServiceProvider;
-
-			return await extraServiceProvider.GetRequiredService<XtateApplication>().ConfigureAwait(false);
+			return await serviceProvider.GetRequiredService<XtateApplication>().ConfigureAwait(false);
 		}
-		finally
+		catch
 		{
 			await Disposer.DisposeAsync(serviceProvider).ConfigureAwait(false);
+
+			throw;
 		}
 	}
 
@@ -153,17 +153,29 @@ public class XtateApplicationBuilder
 		}
 	}
 
-	private static XtateApplicationOptions GetXtateApplicationOptions(IServiceProvider serviceProvider)
+	/// <summary>
+	///     Reads the options in a provider of its own: they decide which services the provider of the application gets.
+	/// </summary>
+	private async ValueTask<XtateApplicationOptions> GetXtateApplicationOptions()
 	{
-		var xtateApplicationOptions = serviceProvider.GetServiceSync<XtateApplicationOptions>() ?? new XtateApplicationOptions();
+		var serviceProvider = _services.BuildProvider();
 
-		var configureOptionsEnumerable = serviceProvider.GetServicesSync<IConfigureOptions<XtateApplicationOptions>>();
-
-		foreach (var configureOptions in configureOptionsEnumerable)
+		try
 		{
-			configureOptions.Configure(xtateApplicationOptions);
-		}
+			var xtateApplicationOptions = serviceProvider.GetServiceSync<XtateApplicationOptions>() ?? new XtateApplicationOptions();
 
-		return xtateApplicationOptions;
+			var configureOptionsEnumerable = serviceProvider.GetServicesSync<IConfigureOptions<XtateApplicationOptions>>();
+
+			foreach (var configureOptions in configureOptionsEnumerable)
+			{
+				await configureOptions.Configure(xtateApplicationOptions).ConfigureAwait(false);
+			}
+
+			return xtateApplicationOptions;
+		}
+		finally
+		{
+			await Disposer.DisposeAsync(serviceProvider).ConfigureAwait(false);
+		}
 	}
 }
