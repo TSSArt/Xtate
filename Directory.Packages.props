@@ -6,7 +6,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageVersion Include="Xtate.IoC" Version="1.9.5" />
+		<PackageVersion Include="Xtate.IoC" Version="1.9.6" />
 		<PackageVersion Include="Xtate.Core" Version="0.*" />
 		<PackageVersion Include="Xtate.DataModel.EcmaScript" Version="0.*" />
 		<PackageVersion Include="Xtate.Logging.Serilog" Version="0.*" />
