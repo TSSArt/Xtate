@@ -84,12 +84,7 @@ public class XtateApplicationBuilder
 	{
 		var xtateApplicationOptions = await GetXtateApplicationOptions().ConfigureAwait(false);
 
-		var services = new ServiceCollection();
-
-		foreach (var serviceEntry in _services)
-		{
-			services.Add(serviceEntry);
-		}
+		ServiceCollection services = [.. _services];
 
 		if (xtateApplicationOptions.PersistenceLevel != PersistenceLevel.None)
 		{

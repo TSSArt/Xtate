@@ -22,7 +22,9 @@ using Moq;
 using Xtate.Class;
 using Xtate.DataTypes;
 using Xtate.IoC;
+using Xtate.IoC.Options;
 using Xtate.Persistence;
+using Xtate.Scxml;
 using Xtate.Security;
 using Xtate.StateMachine;
 using Xtate.StateMachineHost;
@@ -59,6 +61,16 @@ public class XtateApplicationCoverageTest
 		options.PersistenceLevel = PersistenceLevel.Transition;
 
 		Assert.AreEqual(PersistenceLevel.Transition, options.PersistenceLevel);
+	}
+
+	[TestMethod]
+	public void OptionsProviderForwardsTheIdleTimeoutAndTheXIncludeLimit()
+	{
+		var options = new XtateApplicationOptions { DestroyOnIdleTimeout = TimeSpan.FromMinutes(3), XIncludeMaxNestingLevel = 23 };
+		var provider = new XtateApplicationOptionsProvider(Mock.Of<IOptions<XtateApplicationOptions>>(source => source.Value == options));
+
+		Assert.AreEqual(TimeSpan.FromMinutes(3), ((IDestroyOnIdleTimeout)provider).IdleTimeout);
+		Assert.AreEqual(expected: 23, ((IXIncludeOptions)provider).MaxNestingLevel);
 	}
 
 	[TestMethod]
